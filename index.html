@@ -4,30 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Leyte Lawn Tennis Club — POS & Club Management Suite (v24)</title>
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-    .nav-item {
-      transition: all 0.16s ease;
-      position: relative;
-    }
+    .nav-item { transition: all 0.16s ease; position: relative; }
     .nav-item.active {
       background: linear-gradient(90deg, #065f46 0%, #047857 100%);
       color: #ffffff;
       box-shadow: 0 4px 12px rgba(6, 95, 70, 0.25);
       font-weight: 700;
     }
-    .nav-item.active .nav-icon-box {
-      background: rgba(255, 255, 255, 0.2);
-      color: #fef3c7;
-    }
-    .nav-item:not(.active):hover {
-      background: #ecfdf5;
-      color: #065f46;
-    }
+    .nav-item.active .nav-icon-box { background: rgba(255, 255, 255, 0.2); color: #fef3c7; }
+    .nav-item:not(.active):hover { background: #ecfdf5; color: #065f46; }
     .subtab-btn { transition: all 0.15s ease; }
     .subtab-btn.active {
       background: #064e3b;
@@ -41,7 +31,6 @@
       border-radius: 1rem;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
-    /* 58mm Thermal Receipt Printing Styles */
     @media print {
       body * { visibility: hidden !important; }
       #thermal-receipt-area, #thermal-receipt-area * { visibility: visible !important; }
@@ -62,7 +51,7 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- FULL-SCREEN AUTH GATE (Required Sign In / First-Time SuperAdmin Setup) -->
+  <!-- FULL-SCREEN AUTH GATE (Required Sign In / No Clues / First-Time SuperAdmin Setup) -->
   <div id="auth-gate" class="fixed inset-0 z-[100] bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-5 border border-emerald-200">
       <div class="flex flex-col items-center text-center space-y-2">
@@ -71,16 +60,15 @@
         <p class="text-xs text-slate-500" id="auth-subtitle">Sign in to access the POS &amp; Club Suite</p>
       </div>
 
-      <!-- Standard Sign-In Form (No Clues) -->
       <div id="auth-login-form" class="space-y-3 text-xs">
         <div>
           <label class="block font-bold text-slate-700 mb-1">Username</label>
-          <input id="gate-u" type="text" autocomplete="off" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-700" placeholder="Enter username" />
+          <input id="gate-u" type="text" autocomplete="off" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-700" placeholder="Username" />
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">Password</label>
           <div class="relative flex items-center">
-            <input id="gate-p" type="password" autocomplete="off" class="w-full border border-slate-300 rounded-xl pl-3 pr-10 py-2.5 mono focus:outline-none focus:ring-2 focus:ring-emerald-700" placeholder="Enter password" onkeydown="if(event.key==='Enter') doGateSignIn();" />
+            <input id="gate-p" type="password" autocomplete="off" class="w-full border border-slate-300 rounded-xl pl-3 pr-10 py-2.5 mono focus:outline-none focus:ring-2 focus:ring-emerald-700" placeholder="Password" onkeydown="if(event.key==='Enter') doGateSignIn();" />
             <button type="button" onclick="toggleInputPassword('gate-p', this)" class="absolute right-3 text-slate-400 hover:text-slate-700">👁️</button>
           </div>
         </div>
@@ -88,35 +76,72 @@
         <button onclick="doGateSignIn()" class="w-full py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold shadow-sm transition">Sign In</button>
       </div>
 
-      <!-- First-Time SuperAdmin Setup Form -->
       <div id="auth-setup-form" class="hidden space-y-3 text-xs">
         <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-2.5 font-semibold">
           First-Time Setup: Create your SuperAdmin account.
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">Full Name</label>
-          <input id="setup-fullname" type="text" autocomplete="off" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="SuperAdmin Full Name" />
+          <input id="setup-fullname" type="text" autocomplete="off" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">SuperAdmin Username</label>
-          <input id="setup-u" type="text" autocomplete="off" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="Create username" />
+          <input id="setup-u" type="text" autocomplete="off" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">SuperAdmin Password</label>
           <div class="relative flex items-center">
-            <input id="setup-p" type="password" autocomplete="new-password" class="w-full border border-slate-300 rounded-xl pl-3 pr-10 py-2 mono" placeholder="Create password (min 4 chars)" />
+            <input id="setup-p" type="password" autocomplete="new-password" class="w-full border border-slate-300 rounded-xl pl-3 pr-10 py-2 mono" />
             <button type="button" onclick="toggleInputPassword('setup-p', this)" class="absolute right-3 text-slate-400">👁️</button>
           </div>
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">Confirm Password</label>
-          <input id="setup-p2" type="password" autocomplete="new-password" class="w-full border border-slate-300 rounded-xl px-3 py-2 mono" placeholder="Confirm password" onkeydown="if(event.key==='Enter') doFirstTimeSetup();" />
+          <input id="setup-p2" type="password" autocomplete="new-password" class="w-full border border-slate-300 rounded-xl px-3 py-2 mono" onkeydown="if(event.key==='Enter') doFirstTimeSetup();" />
         </div>
         <div id="setup-error" class="hidden text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 font-semibold"></div>
         <button onclick="doFirstTimeSetup()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold shadow-sm transition">Create SuperAdmin &amp; Sign In</button>
       </div>
 
       <div id="gate-sync-status" class="text-center text-[11px] text-slate-400 font-semibold">Checking Google Sheets...</div>
+    </div>
+  </div>
+
+  <!-- POST-SIGN-IN OPENING BALANCE & PREVIOUS DAY Z-READING GATE -->
+  <div id="modal-shift-gate" class="hidden fixed inset-0 z-[95] bg-slate-950/80 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 text-xs shadow-2xl border border-emerald-200">
+      <div class="border-b border-slate-100 pb-2.5">
+        <h3 class="font-extrabold text-sm text-emerald-950">🧾 Shift Opening Balance &amp; Previous Day Z-Reading</h3>
+        <p class="text-slate-500 mt-0.5">Complete both steps to start today's register session.</p>
+      </div>
+
+      <div id="shift-prev-z-box" class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+        <div class="font-bold text-amber-950">1. Previous Day Z-Reading Required</div>
+        <div id="shift-prev-z-desc" class="text-amber-900"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-amber-950 mb-1">Prev. Day Date</label>
+            <input id="shift-prev-date" type="date" class="w-full border border-amber-300 rounded-lg px-2 py-1.5 bg-white mono" />
+          </div>
+          <div>
+            <label class="block font-semibold text-amber-950 mb-1">Actual Cash Count (₱)</label>
+            <input id="shift-prev-cash" type="number" min="0" step="0.01" class="w-full border border-amber-300 rounded-lg px-2 py-1.5 bg-white mono font-bold" />
+          </div>
+        </div>
+        <button type="button" onclick="finishPreviousDayZReading()" class="w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold">✅ Finish &amp; Record Previous Day Z-Reading</button>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block font-bold text-slate-700">2. Today's Opening Balance / Float (₱)</label>
+        <input id="shift-opening-balance" type="number" min="0" step="0.01" class="w-full border border-slate-300 rounded-xl px-3 py-2 mono font-bold text-sm" />
+      </div>
+
+      <div id="shift-gate-error" class="hidden text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 font-semibold"></div>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="signOutUser('Cancelled shift opening gate')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">Sign Out</button>
+        <button type="button" onclick="confirmShiftOpeningGate()" class="flex-1 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold">Start Register Session</button>
+      </div>
     </div>
   </div>
 
@@ -153,7 +178,6 @@
     </div>
   </header>
 
-  <!-- TOAST NOTIFICATION BANNER -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <div class="flex flex-1 min-h-0">
@@ -205,7 +229,10 @@
             <div class="card p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h2 class="font-extrabold text-sm text-slate-900">⚡ Game Mode Package Builder</h2>
-                <button onclick="openCustomizeQuickPosModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">⚙️ Customize Quick POS</button>
+                <div class="flex gap-2">
+                  <button onclick="switchTab('settings'); switchSettingsSubtab('pkgbuilder');" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-900">⚙️ Package Settings</button>
+                  <button onclick="openCustomizeQuickPosModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">⚙️ Customize Quick POS</button>
+                </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div>
@@ -302,16 +329,12 @@
         </div>
 
         <div id="pos-sub-petty" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="card p-4 space-y-3 text-xs">
-            <h2 class="font-extrabold text-sm text-slate-900">💸 Record Petty Cash / Cashout Voucher</h2>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div><label class="block font-semibold text-slate-600 mb-1">Funding Source</label><select id="pc-source" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white"><option>POS Register Cash Drawer</option><option>Petty Cash Box</option><option>GCash / E-Wallet</option></select></div>
-              <div><label class="block font-semibold text-slate-600 mb-1">Category</label><select id="pc-category" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white"></select></div>
-              <div><label class="block font-semibold text-slate-600 mb-1">Payee</label><input id="pc-payee" type="text" placeholder="Payee Name" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
-              <div><label class="block font-semibold text-slate-600 mb-1">Amount (₱)</label><input id="pc-amount" type="number" min="1" placeholder="0" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div>
+          <div class="card p-4 flex flex-col justify-between space-y-3 text-xs">
+            <div>
+              <h2 class="font-extrabold text-sm text-slate-900">💸 Petty Cash / Cashout Vouchers</h2>
+              <p class="text-slate-500 mt-1">Record cash drawer payouts, ball boy wages, or club expenses in a popup.</p>
             </div>
-            <input id="pc-purpose" type="text" placeholder="Purpose / Details" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            <button onclick="recordPettyCash()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold shadow-sm">Confirm &amp; Record Voucher</button>
+            <button onclick="openCrudModal('expense', -1)" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold shadow-sm">+ New Cashout Voucher</button>
           </div>
           <div class="card p-4 space-y-3 text-xs">
             <h2 class="font-extrabold text-sm text-slate-900">🧾 Live Shift Reconciliation</h2>
@@ -343,7 +366,10 @@
         </div>
 
         <div class="card p-4 space-y-3 text-xs">
-          <h2 class="font-extrabold text-sm text-slate-900">📅 New Court Booking</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-extrabold text-sm text-slate-900">📅 New Court Booking</h2>
+            <button onclick="openCrudModal('booking', -1)" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold">+ Popup Booking Form</button>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
             <select id="bk-court" onchange="onBookingCourtChange()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white"></select>
             <select id="bk-mode" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white"></select>
@@ -380,16 +406,14 @@
 
       <!-- 3. PENDING PAYMENTS (A/R) TAB -->
       <section id="tab-ar" class="tab-panel hidden space-y-4">
-        <div class="card p-4 space-y-3 text-xs">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-extrabold text-sm text-slate-900">➕ Add New Pending A/R Charge</h2>
-            <span id="ar-total-badge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold mono">₱580.00 Open</span>
+        <div class="card p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div>
+            <h2 class="font-extrabold text-sm text-slate-900">💳 Pending Payments (A/R)</h2>
+            <p class="text-slate-500">Track and settle unpaid member or guest charges.</p>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
-            <input id="ar-new-account" type="text" placeholder="Account / Member Name *" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
-            <input id="ar-new-details" type="text" placeholder="Charge Details *" class="border border-slate-300 rounded-lg px-2.5 py-1.5 sm:col-span-2 bg-white" />
-            <input id="ar-new-amount" type="number" min="1" placeholder="Amount ₱ *" class="border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold bg-white" />
-            <button onclick="addNewARCharge()" class="rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold px-3 py-1.5">+ Add A/R</button>
+          <div class="flex items-center gap-2">
+            <span id="ar-total-badge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold mono">₱580.00 Open</span>
+            <button onclick="openCrudModal('ar', -1)" class="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold shadow-sm">+ Add A/R Charge</button>
           </div>
         </div>
         <div class="card overflow-x-auto">
@@ -506,16 +530,8 @@
               <button onclick="exportCatalogCSV()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold">📥 Export CSV</button>
             </div>
           </div>
-          <input id="cat-edit-id" type="hidden" value="" />
-          <div class="grid grid-cols-1 sm:grid-cols-6 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
-            <input id="cat-name" type="text" placeholder="Item / Service Name *" class="border border-slate-300 rounded-lg px-2.5 py-1.5 sm:col-span-2 bg-white" />
-            <select id="cat-category" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white"></select>
-            <input id="cat-member-price" type="number" placeholder="Member ₱" class="border border-slate-300 rounded-lg px-2.5 py-1.5 mono bg-white" />
-            <input id="cat-guest-price" type="number" placeholder="Guest ₱" class="border border-slate-300 rounded-lg px-2.5 py-1.5 mono bg-white" />
-            <div class="flex gap-1.5">
-              <button onclick="saveCatalogItem()" id="cat-save-btn" class="flex-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold px-3 py-1.5">+ Add Item</button>
-              <button onclick="resetCatalogForm()" id="cat-cancel-btn" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-200 font-bold">Cancel</button>
-            </div>
+          <div class="flex justify-end">
+            <button onclick="openCrudModal('catalog', -1)" class="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold shadow-sm">+ Add Catalog Item</button>
           </div>
         </div>
         <div class="card overflow-x-auto">
@@ -542,16 +558,8 @@
               <button onclick="exportInventoryCSV()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold">📥 Export CSV</button>
             </div>
           </div>
-          <input id="inv-edit-index" type="hidden" value="" />
-          <div class="grid grid-cols-1 sm:grid-cols-6 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
-            <input id="inv-sku" type="text" placeholder="SKU (e.g. INV-04) *" class="border border-slate-300 rounded-lg px-2.5 py-1.5 mono bg-white" />
-            <input id="inv-name" type="text" placeholder="Item Name *" class="border border-slate-300 rounded-lg px-2.5 py-1.5 sm:col-span-2 bg-white" />
-            <input id="inv-stock" type="number" min="0" placeholder="Stock Qty" class="border border-slate-300 rounded-lg px-2.5 py-1.5 mono bg-white" />
-            <input id="inv-price" type="number" min="0" placeholder="Price ₱" class="border border-slate-300 rounded-lg px-2.5 py-1.5 mono bg-white" />
-            <div class="flex gap-1.5">
-              <button onclick="saveInventoryItem()" id="inv-save-btn" class="flex-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold px-3 py-1.5">+ Add Item</button>
-              <button onclick="resetInventoryForm()" id="inv-cancel-btn" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-200 font-bold">Cancel</button>
-            </div>
+          <div class="flex justify-end">
+            <button onclick="openCrudModal('inventory', -1)" class="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold shadow-sm">+ Add Inventory Item</button>
           </div>
         </div>
         <div class="card overflow-x-auto">
@@ -586,7 +594,10 @@
       <!-- 8. EXPENSE TRACKER TAB -->
       <section id="tab-expenses" class="tab-panel hidden space-y-4">
         <div class="card p-4 flex flex-wrap gap-2 items-center justify-between text-xs">
-          <h2 class="font-extrabold text-sm text-slate-900">💸 Expense Tracker</h2>
+          <div class="flex items-center gap-2">
+            <h2 class="font-extrabold text-sm text-slate-900">💸 Expense Tracker</h2>
+            <button onclick="openCrudModal('expense', -1)" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold">+ Add Expense</button>
+          </div>
           <div class="flex flex-wrap gap-2 items-center">
             <select id="exp-year-filter" onchange="renderFinanceViews()" class="border border-slate-300 rounded-lg px-2 py-1.5 font-semibold bg-white"></select>
             <select id="exp-month-filter" onchange="renderFinanceViews()" class="border border-slate-300 rounded-lg px-2 py-1.5 font-semibold bg-white"></select>
@@ -644,32 +655,12 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h2 class="font-extrabold text-sm text-slate-900">🔐 User Accounts Management (CRUD)</h2>
-              <p class="text-slate-500">Full Name, Username, Masked Password Preview, Role, and Password Resets.</p>
+              <p class="text-slate-500">Only SuperAdmin can reset/edit passwords and only SuperAdmin can view SuperAdmin password.</p>
             </div>
             <span id="users-access-badge" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-bold">SUPERADMIN FULL ACCESS</span>
           </div>
-          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
-            <div class="font-bold text-slate-700" id="usr-form-title">➕ Add New User Account</div>
-            <input id="usr-edit-index" type="hidden" value="" />
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-              <input id="usr-full-name" type="text" placeholder="Full Name *" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
-              <input id="usr-username" type="text" placeholder="Username *" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
-              <div class="relative flex items-center">
-                <input id="usr-password" type="password" placeholder="Password *" class="w-full border border-slate-300 rounded-lg pl-2.5 pr-8 py-1.5 bg-white mono" />
-                <button type="button" onclick="toggleInputPassword('usr-password', this)" class="absolute right-2 text-slate-400 hover:text-slate-700">👁️</button>
-              </div>
-              <select id="usr-role" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold bg-white">
-                <option value="CASHIER">CASHIER</option>
-                <option value="COURT MANAGER">COURT MANAGER</option>
-                <option value="ADMIN">ADMIN</option>
-                <option value="SUPERADMIN">SUPERADMIN</option>
-                <option value="VIEWER">VIEWER</option>
-              </select>
-              <div class="flex gap-1.5">
-                <button onclick="saveUserAccount()" class="flex-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold px-3 py-1.5">Save User</button>
-                <button id="usr-cancel-edit-btn" onclick="resetUserForm()" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-200 font-bold">Cancel</button>
-              </div>
-            </div>
+          <div class="flex justify-end">
+            <button onclick="openCrudModal('user', -1)" class="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold shadow-sm">+ Add User Account</button>
           </div>
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-left">
@@ -700,6 +691,18 @@
 
       <!-- 11. ACTIVITY LOGS TAB -->
       <section id="tab-logs" class="tab-panel hidden space-y-4">
+        <div class="card p-4 space-y-3 text-xs">
+          <div class="font-extrabold text-sm text-slate-900">🟢 Current Sign-In / Sign-Out Tracker</div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <tr><th class="p-3">User</th><th class="p-3">Role</th><th class="p-3">Status</th><th class="p-3">Last Sign In</th><th class="p-3">Last Sign Out</th></tr>
+              </thead>
+              <tbody id="presence-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="card p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div>
             <h2 class="font-extrabold text-sm text-slate-900">📝 System &amp; Activity Logs</h2>
@@ -739,10 +742,11 @@
           <button id="set-subbtn-gsheet" onclick="switchSettingsSubtab('gsheet')" class="subtab-btn active px-3 py-1.5 rounded-lg text-xs font-bold border border-transparent">📊 Google Sheets Sync</button>
           <button id="set-subbtn-branding" onclick="switchSettingsSubtab('branding')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-transparent text-slate-600 hover:bg-slate-100">🎨 Branding &amp; Logo</button>
           <button id="set-subbtn-rates" onclick="switchSettingsSubtab('rates')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-transparent text-slate-600 hover:bg-slate-100">💰 Court &amp; Club Rates</button>
+          <button id="set-subbtn-pkgbuilder" onclick="switchSettingsSubtab('pkgbuilder')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-transparent text-slate-600 hover:bg-slate-100">⚡ Package Builder</button>
+          <button id="set-subbtn-dropdowns" onclick="switchSettingsSubtab('dropdowns')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-transparent text-slate-600 hover:bg-slate-100">📋 Dropdowns</button>
           <button id="set-subbtn-security" onclick="switchSettingsSubtab('security')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-transparent text-slate-600 hover:bg-slate-100">🔒 Security &amp; Auto-Logout</button>
         </div>
 
-        <!-- Google Sheets Sync Panel -->
         <div id="set-sub-gsheet" class="card p-4 space-y-4 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
@@ -751,7 +755,6 @@
             </div>
             <span id="gsheet-sync-badge" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-bold">Live Sync Active</span>
           </div>
-
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
               <div class="font-extrabold text-slate-800">1. Hardcoded Google Sheet Target</div>
@@ -777,7 +780,6 @@
                 <button onclick="openConnectedSheet()" class="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 font-bold text-slate-700">🔗 Open Linked Google Sheet</button>
               </div>
             </div>
-
             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
               <div class="font-extrabold text-slate-800">2. Sync, Script &amp; Backup Controls</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -799,7 +801,6 @@
           <div id="gsheet-last-sync" class="text-[11px] text-slate-500 pt-1"></div>
         </div>
 
-        <!-- Branding Panel -->
         <div id="set-sub-branding" class="hidden card p-4 space-y-4 text-xs">
           <h2 class="font-extrabold text-sm text-slate-900">🎨 Club Branding &amp; Logo</h2>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -818,7 +819,6 @@
           </div>
         </div>
 
-        <!-- Rates Panel -->
         <div id="set-sub-rates" class="hidden card p-4 space-y-4 text-xs">
           <h2 class="font-extrabold text-sm text-slate-900">💰 Court Rates &amp; Club Fees</h2>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
@@ -832,7 +832,38 @@
           <button onclick="saveRatesSettings()" class="px-4 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold">💾 Save All Rates</button>
         </div>
 
-        <!-- Security & Auto-Logout Panel -->
+        <!-- Package Builder Settings Panel -->
+        <div id="set-sub-pkgbuilder" class="hidden card p-4 space-y-4 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="font-extrabold text-sm text-slate-900">⚡ Game Mode Package Builder Settings</h2>
+              <p class="text-slate-500">Customize game mode rates and which inclusion checkboxes are available in POS.</p>
+            </div>
+            <button onclick="addInclusionCheckbox()" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold">+ Add Checkbox</button>
+          </div>
+          <div id="settings-pkg-modes" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <div class="font-bold text-slate-700">Included Checkboxes / Add-Ons</div>
+            <div id="settings-pkg-inclusions" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Dropdown Options Manager Panel -->
+        <div id="set-sub-dropdowns" class="hidden card p-4 space-y-4 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="font-extrabold text-sm text-slate-900">📋 Dropdown Options Customizer</h2>
+              <p class="text-slate-500">Add, edit, or delete options across all dropdown menus.</p>
+            </div>
+            <select id="dd-key-select" onchange="renderDropdownManager()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold bg-white"></select>
+          </div>
+          <div class="flex gap-2">
+            <input id="dd-new-option" type="text" placeholder="New option value..." class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5" onkeydown="if(event.key==='Enter') addDropdownOption();" />
+            <button onclick="addDropdownOption()" class="px-3.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold">+ Add Option</button>
+          </div>
+          <div id="dd-options-list" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden"></div>
+        </div>
+
         <div id="set-sub-security" class="hidden card p-4 space-y-4 text-xs">
           <h2 class="font-extrabold text-sm text-slate-900">🔒 Security &amp; Auto Sign-Out</h2>
           <div class="max-w-md space-y-3">
@@ -845,7 +876,6 @@
           </div>
         </div>
       </section>
-
     </main>
   </div>
 
@@ -890,6 +920,20 @@
       <div class="flex gap-2 pt-2">
         <button onclick="closeModal('modal-officer')" class="flex-1 py-2 rounded-xl bg-slate-100 font-bold">Cancel</button>
         <button onclick="saveOfficerFromModal()" class="flex-1 py-2 rounded-xl bg-emerald-800 text-white font-extrabold">Save Officer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-crud" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-4 text-xs shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+        <h3 id="crud-modal-title" class="font-extrabold text-sm text-slate-900">➕ Add Item</h3>
+        <button onclick="closeModal('modal-crud')" class="font-bold text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+      <div id="crud-modal-fields" class="space-y-3"></div>
+      <div class="flex gap-2 pt-2 border-t border-slate-100">
+        <button onclick="closeModal('modal-crud')" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">Cancel</button>
+        <button id="crud-modal-save-btn" onclick="submitUnifiedCrudModal()" class="flex-1 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold">Save</button>
       </div>
     </div>
   </div>
@@ -981,12 +1025,10 @@
     </div>
   </div>
 
-  <!-- Hidden 58mm Thermal Receipt Area -->
   <div id="thermal-receipt-area" class="hidden"></div>
 
   <script>
     const STORAGE_KEY = 'lltc_pos_state_v24';
-    // HARDCODED GOOGLE SHEETS CONFIG
     const HARDCODED_SHEET_URL = 'https://docs.google.com/spreadsheets/d/12iAlrJbrEfAPR8T1X8stR5Zxz1T6LXl54dNa5NdsKtw/edit?gid=1#gid=1';
     const HARDCODED_SHEET_ID = '12iAlrJbrEfAPR8T1X8stR5Zxz1T6LXl54dNa5NdsKtw';
     const HARDCODED_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycby1-O-gNzkFopJ0oLYVL3EMaeYhCSNMG0ot6DtwOhaBz1S-hC8QscLlYaoLYTXJZubCJA/exec';
@@ -1022,6 +1064,9 @@
         printLogoOnReceipt: true
       },
       users: [],
+      userPresence: {},
+      shiftSessions: {},
+      zReadings: [],
       roleRights: JSON.parse(JSON.stringify(DEFAULT_PERMISSIONS)),
       settings: {
         trainingRate: 300,
@@ -1062,10 +1107,10 @@
         expenseCategories: ['Ball Boy Wages', 'Umpire / Officiating', 'Court Maintenance', 'Lights & Utilities', 'Pro Shop Supplies', 'Other Club Fees']
       },
       inclusions: [
-        { name: 'Ball Boy', rate: 100, checked: false },
-        { name: 'Umpire', rate: 150, checked: false },
-        { name: 'Tennis Balls', rate: 200, checked: false },
-        { name: 'Court Lights', rate: 150, checked: false }
+        { name: 'Ball Boy', rate: 100, checked: false, enabled: true },
+        { name: 'Umpire', rate: 150, checked: false, enabled: true },
+        { name: 'Tennis Balls', rate: 200, checked: false, enabled: true },
+        { name: 'Court Lights', rate: 150, checked: false, enabled: true }
       ],
       members: [
         { id: 'LLTC-001', name: 'Atty. Carlos Romualdez', tier: 'ACTIVE', phone: '0917-555-0101', email: 'carlos@taclobanlaw.ph', birthday: '1980-05-12', gender: 'Male', address: 'Tacloban City', dues: { '2026': { Jan: 'PAID', Feb: 'PAID', Mar: 'DUE' } } },
@@ -1107,21 +1152,19 @@
     };
 
     let state = loadState();
-    let sessionUser = null; // Always require sign-in on every page load
+    let sessionUser = null;
     let posCart = [];
     let matchSets = [];
     let revealedPasswords = {};
     let memberTierFilter = 'ALL';
-
-    // Real-time sync flags
     let _dirty = false;
     let _autoSyncTimer = null;
     let _isPulling = false;
     let _isPushing = false;
     let _lastDataHash = '';
-
-    // Auto-logout inactivity timer
     let _idleTimer = null;
+    let _crudEntity = null;
+    let _crudIndex = -1;
 
     function lockHardcodedConfig() {
       state.googleSheets = state.googleSheets || {};
@@ -1145,6 +1188,9 @@
         state.roleRights.push({ key: 'tab_logs', label: 'Tab: Activity Logs', roles: { SUPERADMIN: true, ADMIN: true, 'COURT MANAGER': false, CASHIER: false, VIEWER: false } });
       }
       if (!Array.isArray(state.logs)) state.logs = [];
+      if (!state.userPresence || typeof state.userPresence !== 'object') state.userPresence = {};
+      if (!state.shiftSessions || typeof state.shiftSessions !== 'object') state.shiftSessions = {};
+      if (!Array.isArray(state.zReadings)) state.zReadings = [];
       if (state.settings.autoLogoutMinutes === undefined) state.settings.autoLogoutMinutes = 15;
     }
 
@@ -1168,7 +1214,10 @@
             autoSync: true
           },
           roleRights: Array.isArray(p.roleRights) && p.roleRights.length ? p.roleRights : JSON.parse(JSON.stringify(DEFAULT_PERMISSIONS)),
-          logs: Array.isArray(p.logs) ? p.logs : []
+          logs: Array.isArray(p.logs) ? p.logs : [],
+          userPresence: (p.userPresence && typeof p.userPresence === 'object') ? p.userPresence : {},
+          shiftSessions: (p.shiftSessions && typeof p.shiftSessions === 'object') ? p.shiftSessions : {},
+          zReadings: Array.isArray(p.zReadings) ? p.zReadings : []
         };
         merged.currentUser = null;
         return merged;
@@ -1188,11 +1237,8 @@
 
     function saveState(skipAutoSync) {
       lockHardcodedConfig();
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {
-        notify('Storage warning: could not save locally.', 'error');
-      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch { notify('Storage warning: could not save locally.', 'error'); }
       if (!skipAutoSync) {
         _dirty = true;
         setSyncStatus('Saving...');
@@ -1208,8 +1254,19 @@
       if (gate) gate.textContent = text;
     }
 
-    function getUserPass(u) {
-      return (u && (u.pass !== undefined ? u.pass : u.password)) || '';
+    function getUserPass(u) { return (u && (u.pass !== undefined ? u.pass : u.password)) || ''; }
+
+    function setUserPresence(username, status, timestamp) {
+      state.userPresence = state.userPresence || {};
+      const key = String(username || '').toLowerCase();
+      if (!key) return;
+      const prev = state.userPresence[key] || {};
+      state.userPresence[key] = {
+        username,
+        status,
+        lastSignIn: status === 'SIGNED IN' ? timestamp : (prev.lastSignIn || '-'),
+        lastSignOut: status === 'SIGNED OUT' ? timestamp : (prev.lastSignOut || '-')
+      };
     }
 
     function addLog(category, action, details, userOverride) {
@@ -1228,7 +1285,6 @@
       renderLogs();
     }
 
-    // AUTH GATE & FIRST-TIME SUPERADMIN SETUP
     function hasAnySuperAdmin() {
       return Array.isArray(state.users) && state.users.some(u => u.role === 'SUPERADMIN');
     }
@@ -1256,33 +1312,133 @@
       gate.classList.remove('hidden');
     }
 
+    function previousDayISO(isoDate) {
+      const d = new Date((isoDate || todayISO()) + 'T00:00:00');
+      d.setDate(d.getDate() - 1);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function hasPreviousDayZReading() {
+      const prevDate = previousDayISO(todayISO());
+      return (state.zReadings || []).some(z => z.date === prevDate);
+    }
+
+    function openShiftOpeningGateIfNeeded() {
+      const today = todayISO();
+      const prevDate = previousDayISO(today);
+      const sess = state.shiftSessions[today];
+      const prevDone = hasPreviousDayZReading();
+      if (sess && sess.openingBalance !== undefined && prevDone) {
+        state.settings.sodFloat = Number(sess.openingBalance) || 0;
+        refreshAll();
+        switchTab('pos');
+        return;
+      }
+      const prevBox = document.getElementById('shift-prev-z-box');
+      document.getElementById('shift-prev-date').value = prevDate;
+      document.getElementById('shift-prev-cash').value = '';
+      document.getElementById('shift-opening-balance').value = sess?.openingBalance ?? state.settings.sodFloat ?? 3000;
+      document.getElementById('shift-gate-error').classList.add('hidden');
+      if (prevDone) {
+        prevBox.classList.add('hidden');
+      } else {
+        prevBox.classList.remove('hidden');
+        document.getElementById('shift-prev-z-desc').textContent = `Previous day (${prevDate}) Z-Reading is not yet recorded.`;
+      }
+      document.getElementById('modal-shift-gate').classList.remove('hidden');
+    }
+
+    function finishPreviousDayZReading() {
+      const prevDate = document.getElementById('shift-prev-date').value;
+      const actualCash = Number(document.getElementById('shift-prev-cash').value);
+      const err = document.getElementById('shift-gate-error');
+      if (!prevDate || Number.isNaN(actualCash) || actualCash < 0) {
+        err.textContent = 'Enter a valid previous day date and actual cash count.';
+        err.classList.remove('hidden');
+        return;
+      }
+      const sales = state.transactions.filter(t => t.date === prevDate).reduce((s, t) => s + Number(t.amount || 0), 0);
+      const exp = state.expenses.filter(e => e.date === prevDate).reduce((s, e) => s + Number(e.amount || 0), 0);
+      const ref = `Z-${prevDate}`;
+      const entry = {
+        ref,
+        date: prevDate,
+        timestamp: new Date().toLocaleString('en-PH'),
+        recordedBy: sessionUser ? sessionUser.username : 'Unknown',
+        sales,
+        expenses: exp,
+        actualCash,
+        net: sales - exp
+      };
+      state.zReadings = (state.zReadings || []).filter(z => z.date !== prevDate);
+      state.zReadings.unshift(entry);
+      state.reportHistory.unshift({
+        ref,
+        type: 'Z-READING',
+        timestamp: entry.timestamp,
+        generatedBy: entry.recordedBy,
+        lines: [{ label: 'Gross Sales', amount: sales }, { label: 'Expenses', amount: exp }, { label: 'Actual Cash', amount: actualCash }],
+        total: actualCash,
+        mode: 'Previous Day Close'
+      });
+      addLog('SYSTEM', 'Previous Day Z-Reading', `Recorded ${ref} (Actual Cash: ${peso(actualCash)})`);
+      saveState();
+      err.classList.add('hidden');
+      document.getElementById('shift-prev-z-box').classList.add('hidden');
+      notify(`Previous day Z-Reading (${prevDate}) recorded.`);
+    }
+
+    function confirmShiftOpeningGate() {
+      const err = document.getElementById('shift-gate-error');
+      if (!hasPreviousDayZReading()) {
+        err.textContent = 'Finish and record the previous day Z-Reading first.';
+        err.classList.remove('hidden');
+        return;
+      }
+      const opening = Number(document.getElementById('shift-opening-balance').value);
+      if (Number.isNaN(opening) || opening < 0) {
+        err.textContent = 'Enter a valid opening balance.';
+        err.classList.remove('hidden');
+        return;
+      }
+      const today = todayISO();
+      state.settings.sodFloat = opening;
+      state.shiftSessions[today] = {
+        date: today,
+        openingBalance: opening,
+        openedBy: sessionUser ? sessionUser.username : 'Unknown',
+        openedAt: new Date().toLocaleString('en-PH')
+      };
+      addLog('SYSTEM', 'Shift Opened', `Opening balance set to ${peso(opening)}`);
+      saveState();
+      closeModal('modal-shift-gate');
+      refreshAll();
+      switchTab('pos');
+      notify(`Shift opened with ${peso(opening)}.`);
+    }
+
     function doFirstTimeSetup() {
       const fullName = document.getElementById('setup-fullname').value.trim();
       const username = document.getElementById('setup-u').value.trim();
       const p1 = document.getElementById('setup-p').value;
       const p2 = document.getElementById('setup-p2').value;
       const err = document.getElementById('setup-error');
-      if (!fullName || !username || !p1) {
-        err.textContent = 'All fields are required.'; err.classList.remove('hidden'); return;
-      }
-      if (p1.length < 4) {
-        err.textContent = 'Password must be at least 4 characters.'; err.classList.remove('hidden'); return;
-      }
-      if (p1 !== p2) {
-        err.textContent = 'Passwords do not match.'; err.classList.remove('hidden'); return;
-      }
+      if (!fullName || !username || !p1) { err.textContent = 'All fields are required.'; err.classList.remove('hidden'); return; }
+      if (p1.length < 4) { err.textContent = 'Password must be at least 4 characters.'; err.classList.remove('hidden'); return; }
+      if (p1 !== p2) { err.textContent = 'Passwords do not match.'; err.classList.remove('hidden'); return; }
       state.users = state.users || [];
       state.users.push({ fullName, username, pass: p1, role: 'SUPERADMIN' });
       state.superAdminSetupDone = true;
+      const ts = new Date().toLocaleString('en-PH');
       sessionUser = { fullName, username, role: 'SUPERADMIN' };
+      setUserPresence(username, 'SIGNED IN', ts);
       addLog('AUTH', 'First-Time Setup', `Created SuperAdmin account "${username}"`, sessionUser);
       addLog('AUTH', 'Sign In', `Signed in as "${username}" (first-time setup)`, sessionUser);
       saveState();
       document.getElementById('auth-gate').classList.add('hidden');
       resetIdleTimer();
       refreshAll();
-      switchTab('pos');
-      notify('SuperAdmin account created and signed in.');
+      openShiftOpeningGateIfNeeded();
     }
 
     function doGateSignIn() {
@@ -1290,12 +1446,10 @@
       const p = document.getElementById('gate-p').value;
       const err = document.getElementById('gate-error');
       const found = (state.users || []).find(x => (x.username || '').toLowerCase() === u.toLowerCase() && getUserPass(x) === p);
-      if (!found) {
-        err.textContent = 'Invalid username or password.';
-        err.classList.remove('hidden');
-        return;
-      }
+      if (!found) { err.textContent = 'Invalid username or password.'; err.classList.remove('hidden'); return; }
+      const ts = new Date().toLocaleString('en-PH');
       sessionUser = { fullName: found.fullName || found.username, username: found.username, role: found.role };
+      setUserPresence(found.username, 'SIGNED IN', ts);
       addLog('AUTH', 'Sign In', `User "${found.username}" signed in`, sessionUser);
       saveState();
       document.getElementById('auth-gate').classList.add('hidden');
@@ -1303,23 +1457,24 @@
       document.getElementById('gate-p').value = '';
       resetIdleTimer();
       refreshAll();
-      switchTab('pos');
-      notify(`Signed in as ${found.username}.`);
+      openShiftOpeningGateIfNeeded();
     }
 
     function signOutUser(reason = 'Manual sign out') {
       if (sessionUser) {
+        const ts = new Date().toLocaleString('en-PH');
+        setUserPresence(sessionUser.username, 'SIGNED OUT', ts);
         addLog('AUTH', 'Sign Out', reason, sessionUser);
         saveState();
       }
       sessionUser = null;
       clearTimeout(_idleTimer);
+      closeModal('modal-shift-gate');
       document.getElementById('header-user-label').textContent = 'Signed Out';
       document.getElementById('header-role-label').textContent = 'GUEST';
       showAuthGate();
     }
 
-    // AUTO-LOGOUT INACTIVITY TRACKER
     function resetIdleTimer() {
       clearTimeout(_idleTimer);
       if (!sessionUser) return;
@@ -1340,11 +1495,7 @@
       const box = document.getElementById('toast-container');
       if (!box) return;
       const el = document.createElement('div');
-      const cls = type === 'error'
-        ? 'bg-rose-900 text-white border-rose-700'
-        : type === 'info'
-          ? 'bg-slate-900 text-white border-slate-700'
-          : 'bg-emerald-900 text-white border-emerald-700';
+      const cls = type === 'error' ? 'bg-rose-900 text-white border-rose-700' : type === 'info' ? 'bg-slate-900 text-white border-slate-700' : 'bg-emerald-900 text-white border-emerald-700';
       el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs font-semibold flex items-center justify-between gap-2 ${cls}`;
       el.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.remove()" class="opacity-70 hover:opacity-100">✕</button>`;
       box.appendChild(el);
@@ -1376,7 +1527,6 @@
     function toggleSidebar() { document.getElementById('main-nav').classList.toggle('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    // SIDEBAR & TABS (VERTICAL)
     function renderSidebar() {
       ensureTabAndRightsIntegrity();
       const groups = { ops: document.getElementById('nav-group-ops'), club: document.getElementById('nav-group-club'), sys: document.getElementById('nav-group-sys') };
@@ -1409,13 +1559,14 @@
       if (sub === 'match') { rebuildMatchSets(); renderMatchPlayers(); }
     }
     function switchSettingsSubtab(sub) {
-      ['gsheet', 'branding', 'rates', 'security'].forEach(k => {
+      ['gsheet', 'branding', 'rates', 'pkgbuilder', 'dropdowns', 'security'].forEach(k => {
         document.getElementById('set-sub-' + k).classList.toggle('hidden', k !== sub);
         document.getElementById('set-subbtn-' + k).classList.toggle('active', k === sub);
       });
+      if (sub === 'pkgbuilder') renderPackageBuilderSettings();
+      if (sub === 'dropdowns') renderDropdownManager();
     }
 
-    // BRANDING
     function applyBranding() {
       const b = state.branding;
       document.getElementById('header-club-name').textContent = b.clubName;
@@ -1437,23 +1588,37 @@
       state.branding.subtitle = document.getElementById('brand-subtitle-input').value.trim();
       state.branding.footerText = document.getElementById('brand-footer-input').value.trim();
       state.branding.printLogoOnReceipt = document.getElementById('brand-print-logo').checked;
-      addLog('SETTINGS', 'Updated Branding', `Club Name: "${prev}" → "${state.branding.clubName}", Footer: "${state.branding.footerText}"`);
+      addLog('SETTINGS', 'Updated Branding', `Club Name: "${prev}" → "${state.branding.clubName}"`);
       saveState(); applyBranding(); notify('Branding settings saved.');
     }
-
-    // SECURITY SETTINGS
     function saveSecuritySettings() {
       const mins = Math.max(0, Math.min(1440, Number(document.getElementById('sec-idle-minutes').value) || 0));
       const prev = state.settings.autoLogoutMinutes;
       state.settings.autoLogoutMinutes = mins;
       addLog('SETTINGS', 'Updated Security', `Auto sign-out inactivity timer: ${prev} min → ${mins} min`);
-      saveState();
-      resetIdleTimer();
-      notify(`Auto sign-out set to ${mins === 0 ? 'Disabled' : mins + ' minute(s)'}.`);
+      saveState(); resetIdleTimer(); notify(`Auto sign-out set to ${mins === 0 ? 'Disabled' : mins + ' minute(s)'}.`);
     }
 
-    // LOGS
+    function renderPresenceTable() {
+      const tb = document.getElementById('presence-tbody');
+      if (!tb) return;
+      const rows = (state.users || []).map(u => {
+        const p = (state.userPresence && state.userPresence[String(u.username || '').toLowerCase()]) || {};
+        const isIn = sessionUser && sessionUser.username === u.username ? true : (p.status === 'SIGNED IN');
+        const badge = isIn ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600';
+        return `<tr>
+          <td class="p-3 font-bold">${u.fullName || u.username} <span class="text-slate-400 mono">(${u.username})</span></td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800">${u.role}</span></td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${isIn ? 'SIGNED IN' : 'SIGNED OUT'}</span></td>
+          <td class="p-3 mono text-[11px]">${p.lastSignIn || '-'}</td>
+          <td class="p-3 mono text-[11px]">${p.lastSignOut || '-'}</td>
+        </tr>`;
+      });
+      tb.innerHTML = rows.join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">No users configured.</td></tr>';
+    }
+
     function renderLogs() {
+      renderPresenceTable();
       const tb = document.getElementById('logs-tbody');
       if (!tb) return;
       const cat = (document.getElementById('logs-cat-filter') || {}).value || 'ALL';
@@ -1464,11 +1629,7 @@
         return true;
       });
       tb.innerHTML = rows.map(l => {
-        const badge = l.category === 'AUTH'
-          ? 'bg-sky-50 text-sky-800 border-sky-200'
-          : l.category === 'SETTINGS'
-            ? 'bg-amber-50 text-amber-900 border-amber-200'
-            : 'bg-slate-100 text-slate-700 border-slate-200';
+        const badge = l.category === 'AUTH' ? 'bg-sky-50 text-sky-800 border-sky-200' : l.category === 'SETTINGS' ? 'bg-amber-50 text-amber-900 border-amber-200' : 'bg-slate-100 text-slate-700 border-slate-200';
         return `<tr class="hover:bg-slate-50/70">
           <td class="p-3 mono text-[11px] whitespace-nowrap">${l.timestamp}</td>
           <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badge}">${l.category}</span></td>
@@ -1489,7 +1650,6 @@
       saveState(); renderLogs(); notify('Logs cleared.');
     }
 
-    // DROPDOWNS
     function toOpts(arr) { return (arr || []).map(v => `<option value="${v}">${v}</option>`).join(''); }
     function getCourtSlots() {
       const s = [];
@@ -1511,8 +1671,6 @@
       document.getElementById('bk-member').innerHTML = `<option value="WALKIN">-- Walk-In Guest --</option>` + state.members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
       document.getElementById('mem-tier').innerHTML = toOpts(dd.memberTiers);
       document.getElementById('mem-gender').innerHTML = toOpts(dd.genders);
-      document.getElementById('cat-category').innerHTML = toOpts(dd.catalogCategories);
-      document.getElementById('pc-category').innerHTML = toOpts(dd.expenseCategories);
 
       const yearsOpt = `<option value="ALL">All Years</option>` + Array.from({length: 14}, (_, i) => `<option value="${2024+i}">${2024+i}</option>`).join('');
       const monthsOpt = `<option value="ALL">All Months</option>` + MONTHS.map((m, i) => `<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');
@@ -1526,14 +1684,74 @@
       document.getElementById('rep-cat-filter').innerHTML = `<option value="ALL">All Payment Modes</option>` + toOpts(dd.paymentMethods);
     }
 
-    // POS REGISTER
+    function renderPackageBuilderSettings() {
+      const modesEl = document.getElementById('settings-pkg-modes');
+      if (modesEl) {
+        modesEl.innerHTML = (state.dropdowns.gameModes || []).map(mode => {
+          const val = mode === 'Training' ? state.settings.trainingRate : mode === 'Open Play' ? state.settings.openPlayRate : state.settings.regularRate;
+          const field = mode === 'Training' ? 'trainingRate' : mode === 'Open Play' ? 'openPlayRate' : 'regularRate';
+          const canEditField = ['Training', 'Open Play', 'Regular Game'].includes(mode);
+          return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+            <div class="font-bold text-slate-800">${mode}</div>
+            ${canEditField
+              ? `<input type="number" value="${val}" onchange="state.settings.${field}=Number(this.value)||0; addLog('SETTINGS','Updated Package Rate','${mode}: ₱'+this.value); saveState(); renderPosGameBuilder();" class="w-full border border-slate-300 rounded-lg px-2 py-1 mono font-bold bg-white" />`
+              : `<div class="text-[11px] text-slate-500">Uses Regular Rate (${peso(state.settings.regularRate)})</div>`}
+          </div>`;
+        }).join('');
+      }
+      const incEl = document.getElementById('settings-pkg-inclusions');
+      if (incEl) {
+        incEl.innerHTML = (state.inclusions || []).map((inc, i) => `
+          <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="flex items-center gap-1.5 font-bold text-slate-700 cursor-pointer">
+              <input type="checkbox" ${inc.enabled !== false ? 'checked' : ''} onchange="state.inclusions[${i}].enabled=this.checked; saveState(); renderPosGameBuilder();" />
+              <span>Show</span>
+            </label>
+            <input type="text" value="${inc.name}" onchange="state.inclusions[${i}].name=this.value.trim()||state.inclusions[${i}].name; saveState(); renderPosGameBuilder();" class="flex-1 min-w-[140px] border border-slate-300 rounded-lg px-2 py-1 font-semibold bg-white" />
+            <input type="number" min="0" value="${inc.rate}" onchange="state.inclusions[${i}].rate=Number(this.value)||0; saveState(); renderPosGameBuilder();" class="w-24 border border-slate-300 rounded-lg px-2 py-1 mono font-bold bg-white" />
+            <button onclick="state.inclusions.splice(${i},1); saveState(); renderPackageBuilderSettings(); renderPosGameBuilder();" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold">Del</button>
+          </div>`).join('');
+      }
+    }
+    function addInclusionCheckbox() {
+      state.inclusions.push({ name: 'New Add-On', rate: 100, checked: false, enabled: true });
+      addLog('SETTINGS', 'Added Package Checkbox', 'Added New Add-On to Game Mode Package Builder');
+      saveState(); renderPackageBuilderSettings(); renderPosGameBuilder();
+    }
+
+    function renderDropdownManager() {
+      const sel = document.getElementById('dd-key-select');
+      const keys = Object.keys(state.dropdowns || {});
+      if (!sel.innerHTML) sel.innerHTML = keys.map(k => `<option value="${k}">${k}</option>`).join('');
+      const key = sel.value || keys[0];
+      const list = state.dropdowns[key] || [];
+      document.getElementById('dd-options-list').innerHTML = list.map((opt, i) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 bg-white">
+          <input type="text" value="${opt}" onchange="state.dropdowns['${key}'][${i}]=this.value.trim()||state.dropdowns['${key}'][${i}]; addLog('SETTINGS','Edited Dropdown','${key}: '+this.value); saveState(); populateDropdowns();" class="flex-1 border border-slate-200 rounded-lg px-2.5 py-1 font-semibold" />
+          <button onclick="state.dropdowns['${key}'].splice(${i},1); addLog('SETTINGS','Deleted Dropdown Option','${key}: ${opt}'); saveState(); renderDropdownManager(); populateDropdowns();" class="px-2.5 py-1 rounded bg-rose-50 text-rose-700 font-bold">Delete</button>
+        </div>`).join('') || '<div class="p-4 text-center text-slate-400">No options in this dropdown.</div>';
+    }
+    function addDropdownOption() {
+      const key = document.getElementById('dd-key-select').value;
+      const inp = document.getElementById('dd-new-option');
+      const val = inp.value.trim();
+      if (!val) return notify('Enter an option value.', 'error');
+      state.dropdowns[key] = state.dropdowns[key] || [];
+      state.dropdowns[key].push(val);
+      inp.value = '';
+      addLog('SETTINGS', 'Added Dropdown Option', `${key}: "${val}"`);
+      saveState(); renderDropdownManager(); populateDropdowns();
+      notify('Option added.');
+    }
+
     function renderPosGameBuilder() {
       const mode = document.getElementById('pos-game-mode').value;
       const pType = document.getElementById('pos-player-type').value;
       document.getElementById('pos-base-rate').value = mode === 'Training' ? state.settings.trainingRate : mode === 'Open Play' ? state.settings.openPlayRate : state.settings.regularRate;
       document.getElementById('pos-guest-fee-val').textContent = peso(state.settings.guestFee);
       document.getElementById('pos-guest-fee-chk').checked = pType === 'nonmember';
-      document.getElementById('pos-inclusions-list').innerHTML = state.inclusions.map((inc, i) => `
+      const activeIncs = state.inclusions.map((inc, i) => ({ inc, i })).filter(({ inc }) => inc.enabled !== false);
+      document.getElementById('pos-inclusions-list').innerHTML = activeIncs.map(({ inc, i }) => `
         <label class="flex items-center justify-between gap-1 border border-slate-200 rounded-lg p-2.5 text-xs bg-slate-50 cursor-pointer">
           <span><input type="checkbox" ${inc.checked?'checked':''} onchange="state.inclusions[${i}].checked=this.checked; updatePosPackageTotal();" class="mr-1"/> ${inc.name}</span>
           <span class="mono font-bold text-emerald-900">₱${inc.rate}</span>
@@ -1543,14 +1761,14 @@
     function updatePosPackageTotal() {
       const base = Number(document.getElementById('pos-base-rate').value) || 0;
       const guest = document.getElementById('pos-guest-fee-chk').checked ? Number(state.settings.guestFee) : 0;
-      const incs = state.inclusions.filter(i => i.checked).reduce((s, i) => s + Number(i.rate), 0);
+      const incs = state.inclusions.filter(i => i.enabled !== false && i.checked).reduce((s, i) => s + Number(i.rate), 0);
       document.getElementById('pos-pkg-preview').textContent = peso(base + guest + incs);
     }
     function addPackageToCart() {
       const mode = document.getElementById('pos-game-mode').value;
       const base = Number(document.getElementById('pos-base-rate').value) || 0;
       const guest = document.getElementById('pos-guest-fee-chk').checked ? Number(state.settings.guestFee) : 0;
-      const total = base + guest + state.inclusions.filter(i => i.checked).reduce((s, i) => s + Number(i.rate), 0);
+      const total = base + guest + state.inclusions.filter(i => i.enabled !== false && i.checked).reduce((s, i) => s + Number(i.rate), 0);
       posCart.push({ name: `${mode} Package`, qty: 1, price: total });
       renderPosCart();
     }
@@ -1581,7 +1799,7 @@
             <div class="font-bold truncate">${c.name}</div>
             <div class="flex items-center gap-1 mt-0.5 text-[11px] text-slate-500">
               <span>x${c.qty} @ ₱</span>
-              <input type="number" min="0" value="${c.price}" onchange="posCart[${i}].price=Number(this.value)||0; renderPosCart();" class="w-16 border border-slate-200 rounded px-1 py-0.5 mono text-slate-800" title="Override Price" />
+              <input type="number" min="0" value="${c.price}" onchange="posCart[${i}].price=Number(this.value)||0; renderPosCart();" class="w-16 border border-slate-200 rounded px-1 py-0.5 mono text-slate-800" />
             </div>
           </div>
           <div class="flex items-center gap-2">
@@ -1625,7 +1843,6 @@
       notify(`Transaction ${ref} completed.`);
     }
 
-    // PER-GAME MATCH
     function onMatchModeChange() { document.getElementById('match-set-rate').value = document.getElementById('match-mode').value === 'Open Play' ? state.settings.openPlayRate : state.settings.regularRate; applyMatchBaseRate(); }
     function rebuildMatchSets() {
       const cnt = Math.max(1, Math.min(9, Number(document.getElementById('match-sets-count').value) || 3));
@@ -1656,7 +1873,6 @@
       saveState(); printThermal(`${mode.toUpperCase()} MATCH`, ref, document.getElementById('match-court').value, [{ label: `${matchSets.length} Sets + Fees`, amount: total }], total, 'Match Settlement'); refreshAll();
     }
 
-    // COURTS & BOOKINGS
     function renderCourts() {
       document.getElementById('court-configs-bar').innerHTML = state.courtConfigs.map((c, i) => `
         <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
@@ -1672,6 +1888,7 @@
           <td class="p-3 mono font-bold">${peso(b.fee)}</td>
           <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-bold text-[10px]">${b.status}</span></td>
           <td class="p-3 text-right space-x-1 whitespace-nowrap">
+            <button onclick="openCrudModal('booking', ${i})" class="px-2 py-1 rounded bg-sky-50 text-sky-800 font-bold">Edit</button>
             <button onclick="sendBookingToPos(${i})" class="px-2 py-1 rounded bg-amber-100 text-amber-950 font-bold">To POS</button>
             <button onclick="state.bookings.splice(${i},1); saveState(); renderCourts();" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold">Del</button>
           </td>
@@ -1690,14 +1907,7 @@
       const conflict = state.bookings.some(b => b.court === court && b.date === date && start < b.end && end > b.start);
       if (conflict) return notify(`Conflict: ${court} is already booked during ${start}–${end}.`, 'error');
       const mem = state.members.find(m => m.id === document.getElementById('bk-member').value);
-      state.bookings.unshift({
-        date, start, end, court,
-        mode: document.getElementById('bk-mode').value,
-        player: mem ? mem.name : (document.getElementById('bk-player').value.trim() || 'Walk-In Guest'),
-        coach: document.getElementById('bk-coach').value.trim(),
-        fee: Number(document.getElementById('bk-fee').value) || 0,
-        status: 'Confirmed'
-      });
+      state.bookings.unshift({ date, start, end, court, mode: document.getElementById('bk-mode').value, player: mem ? mem.name : (document.getElementById('bk-player').value.trim() || 'Walk-In Guest'), coach: document.getElementById('bk-coach').value.trim(), fee: Number(document.getElementById('bk-fee').value) || 0, status: 'Confirmed' });
       saveState(); renderCourts(); notify('Court booking saved.');
     }
     function sendBookingToPos(i) {
@@ -1706,7 +1916,6 @@
       switchTab('pos'); switchPosSubtab('register'); renderPosCart();
     }
 
-    // MEMBERS & YEARLY DUES (2024–2037)
     function getSelectedDuesYear() { return String((document.getElementById('mem-dues-year') || {}).value || '2026'); }
     function setMemberTierFilter(tier) {
       memberTierFilter = tier;
@@ -1734,31 +1943,19 @@
       const name = document.getElementById('mem-name').value.trim();
       if (!name) return notify('Member Name is required.', 'error');
       const idx = Number(document.getElementById('mem-edit-index').value);
-      const data = {
-        name,
-        tier: document.getElementById('mem-tier').value,
-        phone: document.getElementById('mem-phone').value.trim(),
-        email: document.getElementById('mem-email').value.trim(),
-        birthday: document.getElementById('mem-birthday').value,
-        gender: document.getElementById('mem-gender').value,
-        address: document.getElementById('mem-address').value.trim()
-      };
+      const data = { name, tier: document.getElementById('mem-tier').value, phone: document.getElementById('mem-phone').value.trim(), email: document.getElementById('mem-email').value.trim(), birthday: document.getElementById('mem-birthday').value, gender: document.getElementById('mem-gender').value, address: document.getElementById('mem-address').value.trim() };
       if (idx >= 0 && state.members[idx]) state.members[idx] = { ...state.members[idx], ...data };
       else state.members.unshift({ id: 'LLTC-' + String(state.members.length + 101).padStart(3,'0'), ...data, dues: { [getSelectedDuesYear()]: {} } });
       closeModal('modal-member'); saveState(); refreshAll(); notify('Member saved.');
     }
     function renderMembers() {
       const yr = getSelectedDuesYear();
-      const colYr = document.getElementById('mem-dues-col-year');
-      if (colYr) colYr.textContent = yr;
+      const colYr = document.getElementById('mem-dues-col-year'); if (colYr) colYr.textContent = yr;
       const rate = Number(state.settings.monthlyDues) || 500;
       document.getElementById('mem-dues-rate-label').textContent = peso(rate);
-
       let actCnt = 0, inactCnt = 0, delCnt = 0, totalPendingAll = 0;
       state.members.forEach(m => {
-        if (m.tier === 'ACTIVE') actCnt++;
-        else if (m.tier === 'INACTIVE') inactCnt++;
-        else if (m.tier === 'DELINQUENT') delCnt++;
+        if (m.tier === 'ACTIVE') actCnt++; else if (m.tier === 'INACTIVE') inactCnt++; else if (m.tier === 'DELINQUENT') delCnt++;
         const yDues = (m.dues && m.dues[yr]) || {};
         const dueMonths = MONTHS.filter(mon => yDues[mon] === 'DUE').length;
         const arSum = state.pendingAR.filter(a => a.balance > 0 && a.account.toLowerCase() === m.name.toLowerCase()).reduce((s, a) => s + a.balance, 0);
@@ -1768,14 +1965,12 @@
       document.getElementById('dash-mem-inactive').textContent = inactCnt;
       document.getElementById('dash-mem-delinquent').textContent = delCnt;
       document.getElementById('dash-mem-pending-total').textContent = peso(totalPendingAll);
-
       const q = (document.getElementById('mem-search-input').value || '').toLowerCase();
       const rows = state.members.map((m, idx) => ({ m, idx })).filter(({ m }) => {
         if (memberTierFilter !== 'ALL' && m.tier !== memberTierFilter) return false;
         if (q && !(m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q) || (m.phone||'').toLowerCase().includes(q))) return false;
         return true;
       });
-
       document.getElementById('members-tbody').innerHTML = rows.map(({ m, idx }) => {
         const yDues = (m.dues && m.dues[yr]) || {};
         const dueMonthsList = MONTHS.filter(mon => yDues[mon] === 'DUE');
@@ -1817,77 +2012,13 @@
       switchTab('pos'); switchPosSubtab('register'); renderPosCart();
     }
 
-    // CATALOG & INVENTORY
-    function saveCatalogItem() {
-      const name = document.getElementById('cat-name').value.trim();
-      if (!name) return notify('Item name required.', 'error');
-      const editId = document.getElementById('cat-edit-id').value;
-      const memP = Number(document.getElementById('cat-member-price').value) || 0;
-      const gstP = Number(document.getElementById('cat-guest-price').value) || (memP + 50);
-      const cat = document.getElementById('cat-category').value;
-      if (editId) {
-        const it = state.catalog.find(c => c.id === editId);
-        if (it) { it.name = name; it.category = cat; it.memberPrice = memP; it.guestPrice = gstP; }
-      } else {
-        state.catalog.push({ id: 'CAT-' + (state.catalog.length + 1), name, category: cat, memberPrice: memP, guestPrice: gstP, inQuickPos: true });
-      }
-      resetCatalogForm(); saveState(); refreshAll();
-    }
-    function editCatalogItem(id) {
-      const it = state.catalog.find(c => c.id === id); if (!it) return;
-      document.getElementById('cat-edit-id').value = it.id;
-      document.getElementById('cat-name').value = it.name;
-      document.getElementById('cat-category').value = it.category;
-      document.getElementById('cat-member-price').value = it.memberPrice;
-      document.getElementById('cat-guest-price').value = it.guestPrice;
-      document.getElementById('cat-save-btn').textContent = 'Save';
-      document.getElementById('cat-cancel-btn').classList.remove('hidden');
-    }
-    function resetCatalogForm() {
-      document.getElementById('cat-edit-id').value = '';
-      document.getElementById('cat-name').value = '';
-      document.getElementById('cat-member-price').value = '';
-      document.getElementById('cat-guest-price').value = '';
-      document.getElementById('cat-save-btn').textContent = '+ Add Item';
-      document.getElementById('cat-cancel-btn').classList.add('hidden');
-    }
-    function saveInventoryItem() {
-      const sku = document.getElementById('inv-sku').value.trim();
-      const name = document.getElementById('inv-name').value.trim();
-      if (!sku || !name) return notify('SKU and Name required.', 'error');
-      const stock = Number(document.getElementById('inv-stock').value) || 0;
-      const price = Number(document.getElementById('inv-price').value) || 0;
-      const idxRaw = document.getElementById('inv-edit-index').value;
-      if (idxRaw !== '') state.inventory[Number(idxRaw)] = { ...state.inventory[Number(idxRaw)], sku, name, stock, price };
-      else state.inventory.push({ sku, name, stock, price, inQuickPos: false });
-      resetInventoryForm(); saveState(); refreshAll();
-    }
-    function editInventoryItem(i) {
-      const inv = state.inventory[i]; if (!inv) return;
-      document.getElementById('inv-edit-index').value = String(i);
-      document.getElementById('inv-sku').value = inv.sku;
-      document.getElementById('inv-name').value = inv.name;
-      document.getElementById('inv-stock').value = inv.stock;
-      document.getElementById('inv-price').value = inv.price;
-      document.getElementById('inv-save-btn').textContent = 'Save';
-      document.getElementById('inv-cancel-btn').classList.remove('hidden');
-    }
-    function resetInventoryForm() {
-      document.getElementById('inv-edit-index').value = '';
-      document.getElementById('inv-sku').value = '';
-      document.getElementById('inv-name').value = '';
-      document.getElementById('inv-stock').value = '';
-      document.getElementById('inv-price').value = '';
-      document.getElementById('inv-save-btn').textContent = '+ Add Item';
-      document.getElementById('inv-cancel-btn').classList.add('hidden');
-    }
     function renderCatalogAndInv() {
       document.getElementById('catalog-tbody').innerHTML = state.catalog.map((c, i) => `
         <tr>
           <td class="p-3 font-bold">${c.id} • ${c.name}</td><td class="p-3">${c.category}</td>
           <td class="p-3 text-right mono">${peso(c.memberPrice)}</td><td class="p-3 text-right mono">${peso(c.guestPrice)}</td>
           <td class="p-3 text-center"><input type="checkbox" ${c.inQuickPos!==false?'checked':''} onchange="state.catalog[${i}].inQuickPos=this.checked; saveState(); renderQuickPosGrid();" /></td>
-          <td class="p-3 text-right space-x-1"><button onclick="editCatalogItem('${c.id}')" class="px-2 py-1 rounded bg-sky-50 text-sky-800 font-bold">Edit</button><button onclick="state.catalog.splice(${i},1); saveState(); refreshAll();" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold">Del</button></td>
+          <td class="p-3 text-right space-x-1"><button onclick="openCrudModal('catalog', ${i})" class="px-2 py-1 rounded bg-sky-50 text-sky-800 font-bold">Edit</button><button onclick="state.catalog.splice(${i},1); saveState(); refreshAll();" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold">Del</button></td>
         </tr>`).join('');
       document.getElementById('inventory-tbody').innerHTML = state.inventory.map((inv, i) => `
         <tr>
@@ -1897,7 +2028,7 @@
           <td class="p-3 text-right space-x-1 whitespace-nowrap">
             <button onclick="state.inventory[${i}].stock++; saveState(); renderCatalogAndInv();" class="px-2 py-0.5 rounded bg-slate-100 font-bold">+1</button>
             <button onclick="state.inventory[${i}].stock=Math.max(0,state.inventory[${i}].stock-1); saveState(); renderCatalogAndInv();" class="px-2 py-0.5 rounded bg-slate-100 font-bold">-1</button>
-            <button onclick="editInventoryItem(${i})" class="px-2 py-1 rounded bg-sky-50 text-sky-800 font-bold">Edit</button>
+            <button onclick="openCrudModal('inventory', ${i})" class="px-2 py-1 rounded bg-sky-50 text-sky-800 font-bold">Edit</button>
             <button onclick="state.inventory.splice(${i},1); saveState(); refreshAll();" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold">Del</button>
           </td>
         </tr>`).join('');
@@ -1907,7 +2038,6 @@
       document.getElementById('modal-quickpos').classList.remove('hidden');
     }
 
-    // ORG CHART
     function openOfficerModal(idx) {
       document.getElementById('off-edit-index').value = String(idx);
       const sel = document.getElementById('off-member-select');
@@ -1941,9 +2071,7 @@
       const src = state.orgChart.filter(o => Number(o.year) === yr);
       if (!src.length) return notify(`No officers in ${yr} to clone.`, 'info');
       src.forEach((o, i) => state.orgChart.push({ ...o, id: `OFF-${nextYr}-${i+1}`, year: nextYr }));
-      saveState();
-      document.getElementById('org-year-filter').value = String(nextYr);
-      renderOrg(); notify(`Cloned ${src.length} officers to ${nextYr}.`);
+      saveState(); document.getElementById('org-year-filter').value = String(nextYr); renderOrg(); notify(`Cloned ${src.length} officers to ${nextYr}.`);
     }
     function renderOrg() {
       const yr = document.getElementById('org-year-filter').value;
@@ -1957,26 +2085,10 @@
         </div>`).join('') || '<div class="col-span-full card p-6 text-center text-slate-400 text-xs">No officers for selected year.</div>';
     }
 
-    // A/R, EXPENSES, REPORTS
-    function addNewARCharge() {
-      const account = document.getElementById('ar-new-account').value.trim();
-      const details = document.getElementById('ar-new-details').value.trim();
-      const balance = Number(document.getElementById('ar-new-amount').value) || 0;
-      if (!account || !details || balance <= 0) return notify('Fill out account, details, and amount.', 'error');
-      state.pendingAR.unshift({ id: 'AR-' + (state.pendingAR.length + 101), date: todayISO(), account, details, balance, status: 'Unpaid' });
-      document.getElementById('ar-new-account').value = ''; document.getElementById('ar-new-details').value = ''; document.getElementById('ar-new-amount').value = '';
-      saveState(); refreshAll(); notify('A/R charge added.');
-    }
     function settleARViaPos(idx) {
       const a = state.pendingAR[idx]; if (!a) return;
       posCart.push({ name: `Settle ${a.id}: ${a.details}`, qty: 1, price: a.balance, arId: a.id });
       switchTab('pos'); switchPosSubtab('register'); renderPosCart();
-    }
-    function recordPettyCash() {
-      const amt = Number(document.getElementById('pc-amount').value) || 0;
-      if (amt <= 0) return notify('Enter a valid amount.', 'error');
-      state.expenses.unshift({ id: 'PCV-' + (state.expenses.length + 101), date: todayISO(), source: document.getElementById('pc-source').value, category: document.getElementById('pc-category').value, payee: document.getElementById('pc-payee').value.trim() || 'Payee', purpose: document.getElementById('pc-purpose').value.trim() || 'Expense', amount: amt });
-      document.getElementById('pc-amount').value = ''; saveState(); refreshAll(); notify('Cashout voucher recorded.');
     }
     function matchDate(d, yr, mo) {
       if (!d) return false;
@@ -2005,7 +2117,7 @@
           <td class="p-3 mono">${a.id}<div class="text-slate-400">${a.date}</div></td>
           <td class="p-3 font-bold">${a.account}</td><td class="p-3">${a.details}</td>
           <td class="p-3 text-right mono font-bold">${peso(a.balance)}</td><td class="p-3">${a.status}</td>
-          <td class="p-3 text-right whitespace-nowrap space-x-1">${a.balance>0?`<button onclick="settleARViaPos(${idx})" class="px-2 py-1 rounded bg-amber-100 text-amber-950 font-bold">To POS</button><button onclick="state.pendingAR[${idx}].balance=0; state.pendingAR[${idx}].status='Paid'; saveState(); refreshAll();" class="px-2 py-1 rounded bg-emerald-800 text-white font-bold">Paid</button>`:''}</td>
+          <td class="p-3 text-right whitespace-nowrap space-x-1"><button onclick="openCrudModal('ar', ${idx})" class="px-2 py-1 rounded bg-sky-50 text-sky-800 font-bold">Edit</button>${a.balance>0?`<button onclick="settleARViaPos(${idx})" class="px-2 py-1 rounded bg-amber-100 text-amber-950 font-bold">To POS</button><button onclick="state.pendingAR[${idx}].balance=0; state.pendingAR[${idx}].status='Paid'; saveState(); refreshAll();" class="px-2 py-1 rounded bg-emerald-800 text-white font-bold">Paid</button>`:''}<button onclick="state.pendingAR.splice(${idx},1); saveState(); refreshAll();" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold">Del</button></td>
         </tr>`).join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-400">No A/R records match filter.</td></tr>';
 
       const ey = (document.getElementById('exp-year-filter')||{}).value || 'ALL', em = (document.getElementById('exp-month-filter')||{}).value || 'ALL', ec = (document.getElementById('exp-cat-filter')||{}).value || 'ALL';
@@ -2032,55 +2144,53 @@
         <tr><td class="p-3 mono font-bold">${r.ref}</td><td class="p-3">${r.type}</td><td class="p-3">${r.timestamp}</td><td class="p-3">${r.generatedBy}</td><td class="p-3 text-right mono font-bold">${peso(r.total)}</td><td class="p-3 text-right"><button onclick="printThermal('${r.type}','${r.ref}','${r.generatedBy}',state.reportHistory[${i}].lines,${r.total},'${r.mode}')" class="px-2.5 py-1 rounded bg-slate-800 text-white font-bold">Reprint</button></td></tr>`).join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-400">No saved reports yet.</td></tr>';
     }
 
-    // ACCOUNTS & RIGHTS
+    // SuperAdmin password privacy & control
     function renderUsersTable() {
+      const superCaller = isSuperAdmin();
       document.getElementById('users-tbody').innerHTML = state.users.map((u, i) => {
-        const isShown = !!revealedPasswords[i];
+        const isTargetSuper = u.role === 'SUPERADMIN';
+        const canViewPass = superCaller; // Only SuperAdmin can view any password (including SuperAdmin password)
+        const canManagePass = superCaller; // Only SuperAdmin can reset/edit passwords
+        const isShown = canViewPass && !!revealedPasswords[i];
         const p = getUserPass(u);
         return `<tr>
           <td class="p-3 font-bold">${u.fullName || u.username}</td>
           <td class="p-3 mono">${u.username}</td>
-          <td class="p-3"><span class="mono px-2 py-0.5 rounded bg-slate-100">${isShown ? p : '••••••'}</span> <button onclick="revealedPasswords[${i}]=!revealedPasswords[${i}]; renderUsersTable();" class="text-xs font-bold text-emerald-800">${isShown?'Hide':'Show'}</button></td>
+          <td class="p-3">
+            <span class="mono px-2 py-0.5 rounded bg-slate-100">${isShown ? p : '••••••'}</span>
+            ${canViewPass ? `<button onclick="revealedPasswords[${i}]=!revealedPasswords[${i}]; renderUsersTable();" class="text-xs font-bold text-emerald-800">${isShown?'Hide':'Show'}</button>` : ''}
+          </td>
           <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800">${u.role}</span></td>
           <td class="p-3 text-right space-x-1 whitespace-nowrap">
-            <button onclick="editUser(${i})" class="px-2 py-1 rounded bg-sky-50 text-sky-800 font-bold">Edit</button>
-            <button onclick="openResetPasswordModal(${i})" class="px-2 py-1 rounded bg-amber-50 text-amber-900 font-bold">Reset Pass</button>
-            ${u.role !== 'SUPERADMIN' ? `<button onclick="state.users.splice(${i},1); saveState(); renderUsersTable();" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold">Del</button>` : ''}
+            <button onclick="openCrudModal('user', ${i})" class="px-2 py-1 rounded bg-sky-50 text-sky-800 font-bold">Edit</button>
+            ${canManagePass ? `<button onclick="openResetPasswordModal(${i})" class="px-2 py-1 rounded bg-amber-50 text-amber-900 font-bold">Reset Pass</button>` : ''}
+            ${!isTargetSuper ? `<button onclick="state.users.splice(${i},1); saveState(); renderUsersTable();" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold">Del</button>` : ''}
           </td>
         </tr>`;
       }).join('');
     }
-    function saveUserAccount() {
-      const idxRaw = document.getElementById('usr-edit-index').value;
-      const fullName = document.getElementById('usr-full-name').value.trim();
-      const username = document.getElementById('usr-username').value.trim();
-      const pass = document.getElementById('usr-password').value;
-      const role = document.getElementById('usr-role').value;
-      if (!fullName || !username) return notify('Name and Username required.', 'error');
-      if (idxRaw === '') {
-        if (!pass) return notify('Password required.', 'error');
-        state.users.push({ fullName, username, pass, role });
-        addLog('SETTINGS', 'User Created', `Added user "${username}" (${role})`);
-      } else {
-        const i = Number(idxRaw);
-        state.users[i].fullName = fullName;
-        if (state.users[i].role !== 'SUPERADMIN') { state.users[i].username = username; state.users[i].role = role; }
-        if (pass) state.users[i].pass = pass;
-        addLog('SETTINGS', 'User Updated', `Updated user "${state.users[i].username}"`);
-      }
-      resetUserForm(); saveState(); renderUsersTable(); notify('User saved.');
+    function openResetPasswordModal(i) {
+      if (!isSuperAdmin()) return notify('Only SuperAdmin can reset passwords.', 'error');
+      document.getElementById('reset-pass-index').value = String(i);
+      document.getElementById('reset-pass-target').textContent = state.users[i].username;
+      document.getElementById('reset-pass-new').value = '';
+      document.getElementById('modal-reset-pass').classList.remove('hidden');
     }
-    function editUser(i) { const u = state.users[i]; document.getElementById('usr-edit-index').value = String(i); document.getElementById('usr-full-name').value = u.fullName; document.getElementById('usr-username').value = u.username; document.getElementById('usr-password').value = getUserPass(u); document.getElementById('usr-role').value = u.role; document.getElementById('usr-form-title').textContent = `✏️ Edit: ${u.username}`; document.getElementById('usr-cancel-edit-btn').classList.remove('hidden'); }
-    function resetUserForm() { document.getElementById('usr-edit-index').value = ''; document.getElementById('usr-full-name').value = ''; document.getElementById('usr-username').value = ''; document.getElementById('usr-password').value = ''; document.getElementById('usr-form-title').textContent = '➕ Add New User Account'; document.getElementById('usr-cancel-edit-btn').classList.add('hidden'); }
-    function openResetPasswordModal(i) { document.getElementById('reset-pass-index').value = String(i); document.getElementById('reset-pass-target').textContent = state.users[i].username; document.getElementById('reset-pass-new').value = ''; document.getElementById('modal-reset-pass').classList.remove('hidden'); }
-    function confirmResetPassword() { const i = Number(document.getElementById('reset-pass-index').value); const p = document.getElementById('reset-pass-new').value; if (!p || p.length < 4) return notify('Min 4 chars.', 'error'); state.users[i].pass = p; addLog('SETTINGS', 'Password Reset', `Reset password for "${state.users[i].username}"`); saveState(); closeModal('modal-reset-pass'); renderUsersTable(); notify('Password reset.'); }
+    function confirmResetPassword() {
+      if (!isSuperAdmin()) return notify('Only SuperAdmin can reset passwords.', 'error');
+      const i = Number(document.getElementById('reset-pass-index').value);
+      const p = document.getElementById('reset-pass-new').value;
+      if (!p || p.length < 4) return notify('Min 4 chars.', 'error');
+      state.users[i].pass = p;
+      addLog('SETTINGS', 'Password Reset', `Reset password for "${state.users[i].username}"`);
+      saveState(); closeModal('modal-reset-pass'); renderUsersTable(); notify('Password reset.');
+    }
     function renderUserRightsMatrix() {
       document.getElementById('rights-thead').innerHTML = `<tr><th class="p-3">Module Permission</th>${ROLES.map(r => `<th class="p-3 text-center">${r}</th>`).join('')}</tr>`;
       document.getElementById('rights-tbody').innerHTML = state.roleRights.map((perm, pIdx) => `<tr><td class="p-3 font-bold">${perm.label}</td>${ROLES.map(role => `<td class="p-3 text-center"><input type="checkbox" ${role==='SUPERADMIN'||(perm.roles&&perm.roles[role])?'checked':''} ${role==='SUPERADMIN'?'disabled':''} onchange="state.roleRights[${pIdx}].roles['${role}']=this.checked; addLog('SETTINGS','Updated Rights','${perm.label} (${role}): '+this.checked); saveState(); renderSidebar();" class="w-4 h-4 accent-emerald-700"/></td>`).join('')}</tr>`).join('');
     }
     function resetDefaultRights() { state.roleRights = JSON.parse(JSON.stringify(DEFAULT_PERMISSIONS)); addLog('SETTINGS', 'Reset Rights', 'Reset role permissions to defaults'); saveState(); renderUserRightsMatrix(); renderSidebar(); }
 
-    // RATES & SECURITY SETTINGS
     function renderSettings() {
       document.getElementById('rate-training').value = state.settings.trainingRate;
       document.getElementById('rate-regular').value = state.settings.regularRate;
@@ -2095,6 +2205,8 @@
           <input type="number" value="${c.fullRate}" onchange="state.courtConfigs[${i}].fullRate=Number(this.value)||0" class="border border-slate-300 rounded px-2 py-1 mono bg-white" title="Full Rate"/>
           <input type="number" value="${c.halfRate}" onchange="state.courtConfigs[${i}].halfRate=Number(this.value)||0" class="border border-slate-300 rounded px-2 py-1 mono bg-white" title="Half Rate"/>
         </div>`).join('');
+      renderPackageBuilderSettings();
+      renderDropdownManager();
       renderGoogleSheetsUI();
     }
     function saveRatesSettings() {
@@ -2107,7 +2219,6 @@
       saveState(); refreshAll(); notify('Rates saved.');
     }
 
-    // SWITCH USER MODAL & FLOAT
     function openSignInModal() {
       document.getElementById('login-u').value = '';
       document.getElementById('login-p').value = '';
@@ -2117,10 +2228,16 @@
       const u = document.getElementById('login-u').value.trim(), p = document.getElementById('login-p').value;
       const found = state.users.find(x => (x.username || '').toLowerCase() === u.toLowerCase() && getUserPass(x) === p);
       if (!found) return notify('Invalid credentials.', 'error');
-      if (sessionUser) addLog('AUTH', 'Sign Out', `Switched to "${found.username}"`, sessionUser);
+      const ts = new Date().toLocaleString('en-PH');
+      if (sessionUser) {
+        setUserPresence(sessionUser.username, 'SIGNED OUT', ts);
+        addLog('AUTH', 'Sign Out', `Switched to "${found.username}"`, sessionUser);
+      }
       sessionUser = { fullName: found.fullName || found.username, username: found.username, role: found.role };
+      setUserPresence(found.username, 'SIGNED IN', ts);
       addLog('AUTH', 'Sign In', `Signed in as "${found.username}"`, sessionUser);
-      saveState(); closeModal('modal-signin'); resetIdleTimer(); refreshAll(); notify(`Signed in as ${found.username}.`);
+      saveState(); closeModal('modal-signin'); resetIdleTimer(); refreshAll();
+      openShiftOpeningGateIfNeeded();
     }
     function openSodModal() { document.getElementById('sod-input').value = state.settings.sodFloat; document.getElementById('modal-sod').classList.remove('hidden'); }
     function saveSod() {
@@ -2130,7 +2247,6 @@
       saveState(); closeModal('modal-sod'); refreshAll();
     }
 
-    // CSV EXPORT/IMPORT & RECEIPTS
     function triggerCSVDownload(filename, content) {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8;' }));
@@ -2219,7 +2335,6 @@
       saveState(); renderXZHistory(); printThermal('Z-READING', ref, userName, lines, state.settings.sodFloat + t - e, 'End Of Shift');
     }
 
-    // HARDCODED REAL-TIME GOOGLE SHEETS SYNC
     function renderGoogleSheetsUI() {
       lockHardcodedConfig();
       const g = state.googleSheets;
@@ -2243,53 +2358,28 @@
       lockHardcodedConfig();
       if (_isPushing) return;
       if (isClosing && !_dirty) return;
-      const payload = JSON.stringify({
-        action: 'sync',
-        sheetId: HARDCODED_SHEET_ID,
-        sheetName: state.googleSheets.sheetName || 'LLTC POS Database 2026',
-        timestamp: new Date().toISOString(),
-        data: state
-      });
-      _isPushing = true;
-      setSyncStatus('Syncing...');
-
+      const payload = JSON.stringify({ action: 'sync', sheetId: HARDCODED_SHEET_ID, sheetName: state.googleSheets.sheetName || 'LLTC POS Database 2026', timestamp: new Date().toISOString(), data: state });
+      _isPushing = true; setSyncStatus('Syncing...');
       if (isClosing && navigator.sendBeacon) {
         const blob = new Blob([payload], { type: 'text/plain;charset=utf-8' });
-        if (navigator.sendBeacon(HARDCODED_WEBAPP_URL, blob)) {
-          _dirty = false;
-          _isPushing = false;
-          return;
-        }
+        if (navigator.sendBeacon(HARDCODED_WEBAPP_URL, blob)) { _dirty = false; _isPushing = false; return; }
       }
-
       try {
-        await fetch(HARDCODED_WEBAPP_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          keepalive: isClosing,
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: payload
-        });
-        _dirty = false;
-        _lastDataHash = getSnapshotHash(state);
+        await fetch(HARDCODED_WEBAPP_URL, { method: 'POST', mode: 'no-cors', keepalive: isClosing, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload });
+        _dirty = false; _lastDataHash = getSnapshotHash(state);
         state.googleSheets.lastSyncAt = new Date().toLocaleString('en-PH') + (isClosing ? ' (Close Sync)' : silent ? ' (Auto Push)' : ' (Manual Push)');
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        renderGoogleSheetsUI();
-        setSyncStatus('Live Synced');
+        renderGoogleSheetsUI(); setSyncStatus('Live Synced');
         if (!silent) notify('Synced to Google Sheets!');
       } catch (err) {
-        setSyncStatus('Sync Error');
-        if (!silent) notify('Sync failed: ' + err.message, 'error');
-      } finally {
-        _isPushing = false;
-      }
+        setSyncStatus('Sync Error'); if (!silent) notify('Sync failed: ' + err.message, 'error');
+      } finally { _isPushing = false; }
     }
 
     async function pullFromGoogleSheets(silent = true) {
       lockHardcodedConfig();
       if (_isPulling || _isPushing || _dirty) return;
-      _isPulling = true;
-      if (!silent) setSyncStatus('Loading Sheet...');
+      _isPulling = true; if (!silent) setSyncStatus('Loading Sheet...');
       try {
         const url = `${HARDCODED_WEBAPP_URL}?action=pull&sheetId=${encodeURIComponent(HARDCODED_SHEET_ID)}&t=${Date.now()}`;
         const res = await fetch(url, { method: 'GET', cache: 'no-store' });
@@ -2298,49 +2388,21 @@
         if (json && json.data && Object.keys(json.data).length > 0) {
           const incomingHash = getSnapshotHash(json.data);
           if (incomingHash && incomingHash !== _lastDataHash) {
-            state = {
-              ...state,
-              ...json.data,
-              googleSheets: state.googleSheets,
-              currentUser: null
-            };
-            lockHardcodedConfig();
-            ensureTabAndRightsIntegrity();
-            _lastDataHash = incomingHash;
+            state = { ...state, ...json.data, googleSheets: state.googleSheets, currentUser: null };
+            lockHardcodedConfig(); ensureTabAndRightsIntegrity(); _lastDataHash = incomingHash;
             state.googleSheets.lastSyncAt = new Date().toLocaleString('en-PH') + (silent ? ' (Auto Pull)' : ' (Pulled)');
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            if (sessionUser) refreshAll();
-            else showAuthGate();
+            if (sessionUser) refreshAll(); else showAuthGate();
           }
-          setSyncStatus('Live Synced');
-          if (!silent) notify('Data pulled from Google Sheets.');
-        } else {
-          setSyncStatus('Sheet Connected');
-        }
+          setSyncStatus('Live Synced'); if (!silent) notify('Data pulled from Google Sheets.');
+        } else { setSyncStatus('Sheet Connected'); }
       } catch (err) {
-        setSyncStatus('Offline Mode');
-        if (!silent) notify('Pull failed: ' + err.message, 'error');
-      } finally {
-        _isPulling = false;
-      }
+        setSyncStatus('Offline Mode'); if (!silent) notify('Pull failed: ' + err.message, 'error');
+      } finally { _isPulling = false; }
     }
 
     function copyAppsScriptSnippet() {
-      const code = `const SHEET_ID = '${HARDCODED_SHEET_ID}';
-function doPost(e) {
-  const payload = JSON.parse(e.postData.contents);
-  const ss = SpreadsheetApp.openById(payload.sheetId || SHEET_ID);
-  const sh = ss.getSheetByName('DB_JSON') || ss.insertSheet('DB_JSON');
-  sh.getRange(1, 1).setValue(JSON.stringify(payload.data));
-  sh.getRange(2, 1).setValue(payload.timestamp || new Date().toISOString());
-  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
-}
-function doGet(e) {
-  const ss = SpreadsheetApp.openById((e.parameter && e.parameter.sheetId) || SHEET_ID);
-  const sh = ss.getSheetByName('DB_JSON');
-  const raw = sh ? sh.getRange(1, 1).getValue() : '{}';
-  return ContentService.createTextOutput(JSON.stringify({ data: JSON.parse(raw || '{}') })).setMimeType(ContentService.MimeType.JSON);
-}`;
+      const code = `const SHEET_ID = '${HARDCODED_SHEET_ID}';\nfunction doPost(e){const p=JSON.parse(e.postData.contents);const ss=SpreadsheetApp.openById(p.sheetId||SHEET_ID);const sh=ss.getSheetByName('DB_JSON')||ss.insertSheet('DB_JSON');sh.getRange(1,1).setValue(JSON.stringify(p.data));return ContentService.createTextOutput('{"ok":true}').setMimeType(ContentService.MimeType.JSON);}`;
       const ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
       notify('Apps Script (Code.gs) copied to clipboard!');
     }
@@ -2374,6 +2436,157 @@ function doGet(e) {
       r.readAsText(f); e.target.value = '';
     }
 
+    function openCrudModal(entity, index = -1) {
+      _crudEntity = entity; _crudIndex = index;
+      const isEdit = index >= 0;
+      const titleEl = document.getElementById('crud-modal-title');
+      const bodyEl = document.getElementById('crud-modal-fields');
+      const saveBtn = document.getElementById('crud-modal-save-btn');
+
+      if (entity === 'catalog') {
+        const item = isEdit ? state.catalog[index] : {};
+        titleEl.textContent = isEdit ? `✏️ Edit Catalog Item: ${item.name}` : '➕ Add Catalog Item';
+        saveBtn.textContent = isEdit ? 'Save Changes' : '+ Add Item';
+        const catOpts = (state.dropdowns.catalogCategories || []).map(c => `<option value="${c}" ${item.category===c?'selected':''}>${c}</option>`).join('');
+        bodyEl.innerHTML = `
+          <div><label class="block font-semibold text-slate-600 mb-1">Item / Service Name *</label><input id="crud-cat-name" type="text" value="${item.name||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+          <div><label class="block font-semibold text-slate-600 mb-1">Category</label><select id="crud-cat-category" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white">${catOpts}</select></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-semibold text-slate-600 mb-1">Member Price (₱)</label><input id="crud-cat-member" type="number" min="0" value="${item.memberPrice ?? ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Guest Price (₱)</label><input id="crud-cat-guest" type="number" min="0" value="${item.guestPrice ?? ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono" /></div>
+          </div>
+          <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer"><input id="crud-cat-quick" type="checkbox" ${item.inQuickPos!==false?'checked':''} /><span>Show in Quick POS</span></label>`;
+      } else if (entity === 'inventory') {
+        const inv = isEdit ? state.inventory[index] : {};
+        titleEl.textContent = isEdit ? `✏️ Edit Inventory: ${inv.name}` : '➕ Add Inventory Item';
+        saveBtn.textContent = isEdit ? 'Save Changes' : '+ Add Item';
+        bodyEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-semibold text-slate-600 mb-1">SKU *</label><input id="crud-inv-sku" type="text" value="${inv.sku||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Stock Qty</label><input id="crud-inv-stock" type="number" min="0" value="${inv.stock ?? 0}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono" /></div>
+          </div>
+          <div><label class="block font-semibold text-slate-600 mb-1">Item Name *</label><input id="crud-inv-name" type="text" value="${inv.name||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+          <div><label class="block font-semibold text-slate-600 mb-1">Unit Price (₱)</label><input id="crud-inv-price" type="number" min="0" value="${inv.price ?? 0}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono" /></div>
+          <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer"><input id="crud-inv-quick" type="checkbox" ${inv.inQuickPos?'checked':''} /><span>Pin to Quick POS</span></label>`;
+      } else if (entity === 'ar') {
+        const ar = isEdit ? state.pendingAR[index] : {};
+        titleEl.textContent = isEdit ? `✏️ Edit A/R Charge (${ar.id})` : '➕ Add Pending A/R Charge';
+        saveBtn.textContent = isEdit ? 'Save Changes' : '+ Add A/R';
+        bodyEl.innerHTML = `
+          <div><label class="block font-semibold text-slate-600 mb-1">Account / Member Name *</label><input id="crud-ar-account" type="text" value="${ar.account||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+          <div><label class="block font-semibold text-slate-600 mb-1">Charge Details *</label><input id="crud-ar-details" type="text" value="${ar.details||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-semibold text-slate-600 mb-1">Balance (₱) *</label><input id="crud-ar-balance" type="number" min="0" value="${ar.balance ?? ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Status</label><select id="crud-ar-status" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white"><option value="Unpaid" ${ar.status==='Unpaid'?'selected':''}>Unpaid</option><option value="Paid" ${ar.status==='Paid'?'selected':''}>Paid</option></select></div>
+          </div>`;
+      } else if (entity === 'expense') {
+        const exp = isEdit ? state.expenses[index] : {};
+        titleEl.textContent = isEdit ? `✏️ Edit Expense (${exp.id})` : '💸 Record Petty Cash / Cashout Voucher';
+        saveBtn.textContent = isEdit ? 'Save Voucher' : 'Confirm & Record Voucher';
+        const sources = ['POS Register Cash Drawer', 'Petty Cash Box', 'GCash / E-Wallet'];
+        const catOpts = (state.dropdowns.expenseCategories || []).map(c => `<option value="${c}" ${exp.category===c?'selected':''}>${c}</option>`).join('');
+        bodyEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-semibold text-slate-600 mb-1">Funding Source</label><select id="crud-exp-source" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white">${sources.map(s=>`<option ${exp.source===s?'selected':''}>${s}</option>`).join('')}</select></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Category</label><select id="crud-exp-category" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white">${catOpts}</select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-semibold text-slate-600 mb-1">Payee</label><input id="crud-exp-payee" type="text" value="${exp.payee||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Amount (₱) *</label><input id="crud-exp-amount" type="number" min="1" value="${exp.amount ?? ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div>
+          </div>
+          <div><label class="block font-semibold text-slate-600 mb-1">Purpose / Details</label><input id="crud-exp-purpose" type="text" value="${exp.purpose||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>`;
+      } else if (entity === 'booking') {
+        const bk = isEdit ? state.bookings[index] : { date: todayISO(), start: '07:00', end: '08:00', fee: 180 };
+        titleEl.textContent = isEdit ? '✏️ Edit Court Booking' : '📅 New Court Booking';
+        saveBtn.textContent = isEdit ? 'Save Booking' : '+ Save Booking';
+        const slots = getCourtSlots();
+        bodyEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-semibold text-slate-600 mb-1">Court</label><select id="crud-bk-court" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white">${slots.map(s=>`<option ${bk.court===s?'selected':''}>${s}</option>`).join('')}</select></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Mode</label><select id="crud-bk-mode" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white">${(state.dropdowns.gameModes||[]).map(m=>`<option ${bk.mode===m?'selected':''}>${m}</option>`).join('')}</select></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div><label class="block font-semibold text-slate-600 mb-1">Date</label><input id="crud-bk-date" type="date" value="${bk.date||todayISO()}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Start</label><input id="crud-bk-start" type="time" value="${bk.start||'07:00'}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">End</label><input id="crud-bk-end" type="time" value="${bk.end||'08:00'}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-semibold text-slate-600 mb-1">Player / Group</label><input id="crud-bk-player" type="text" value="${bk.player||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Fee (₱)</label><input id="crud-bk-fee" type="number" min="0" value="${bk.fee ?? 180}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div>
+          </div>
+          <div><label class="block font-semibold text-slate-600 mb-1">Coach Assigned</label><input id="crud-bk-coach" type="text" value="${bk.coach||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>`;
+      } else if (entity === 'user') {
+        const u = isEdit ? state.users[index] : {};
+        const superCaller = isSuperAdmin();
+        titleEl.textContent = isEdit ? `✏️ Edit User: ${u.username}` : '➕ Add New User Account';
+        saveBtn.textContent = isEdit ? 'Save Changes' : 'Save User';
+        bodyEl.innerHTML = `
+          <div><label class="block font-semibold text-slate-600 mb-1">Full Name *</label><input id="crud-usr-name" type="text" value="${u.fullName||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+          <div><label class="block font-semibold text-slate-600 mb-1">Username *</label><input id="crud-usr-username" type="text" value="${u.username||''}" ${isEdit && u.role==='SUPERADMIN'?'readonly':''} class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 ${isEdit && u.role==='SUPERADMIN'?'bg-slate-100':''}" /></div>
+          <div><label class="block font-semibold text-slate-600 mb-1">Password ${isEdit?'(leave blank to keep current)':'*'}</label><input id="crud-usr-pass" type="password" value="" ${isEdit && !superCaller ? 'disabled' : ''} placeholder="${isEdit && !superCaller ? 'Only SuperAdmin can edit passwords' : ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono ${isEdit && !superCaller ? 'bg-slate-100' : ''}" /></div>
+          <div><label class="block font-semibold text-slate-600 mb-1">Role</label><select id="crud-usr-role" ${isEdit && u.role==='SUPERADMIN'?'disabled':''} class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold bg-white">${ROLES.map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${r}</option>`).join('')}</select></div>`;
+      }
+      document.getElementById('modal-crud').classList.remove('hidden');
+    }
+
+    function submitUnifiedCrudModal() {
+      const entity = _crudEntity, idx = _crudIndex, isEdit = idx >= 0;
+      if (entity === 'catalog') {
+        const name = document.getElementById('crud-cat-name').value.trim();
+        if (!name) return notify('Item name required.', 'error');
+        const payload = { name, category: document.getElementById('crud-cat-category').value, memberPrice: Number(document.getElementById('crud-cat-member').value) || 0, guestPrice: Number(document.getElementById('crud-cat-guest').value) || 0, inQuickPos: document.getElementById('crud-cat-quick').checked };
+        if (isEdit && state.catalog[idx]) state.catalog[idx] = { ...state.catalog[idx], ...payload };
+        else state.catalog.push({ id: 'CAT-' + (state.catalog.length + 1), ...payload });
+        closeModal('modal-crud'); saveState(); refreshAll(); notify('Catalog item saved.');
+      } else if (entity === 'inventory') {
+        const sku = document.getElementById('crud-inv-sku').value.trim(), name = document.getElementById('crud-inv-name').value.trim();
+        if (!sku || !name) return notify('SKU and Name required.', 'error');
+        const payload = { sku, name, stock: Number(document.getElementById('crud-inv-stock').value) || 0, price: Number(document.getElementById('crud-inv-price').value) || 0, inQuickPos: document.getElementById('crud-inv-quick').checked };
+        if (isEdit && state.inventory[idx]) state.inventory[idx] = { ...state.inventory[idx], ...payload };
+        else state.inventory.push(payload);
+        closeModal('modal-crud'); saveState(); refreshAll(); notify('Inventory item saved.');
+      } else if (entity === 'ar') {
+        const account = document.getElementById('crud-ar-account').value.trim(), details = document.getElementById('crud-ar-details').value.trim();
+        if (!account || !details) return notify('Account and details required.', 'error');
+        const payload = { account, details, balance: Number(document.getElementById('crud-ar-balance').value) || 0, status: document.getElementById('crud-ar-status').value };
+        if (isEdit && state.pendingAR[idx]) state.pendingAR[idx] = { ...state.pendingAR[idx], ...payload };
+        else state.pendingAR.unshift({ id: 'AR-' + (state.pendingAR.length + 101), date: todayISO(), ...payload });
+        closeModal('modal-crud'); saveState(); refreshAll(); notify('A/R charge saved.');
+      } else if (entity === 'expense') {
+        const amount = Number(document.getElementById('crud-exp-amount').value) || 0;
+        if (amount <= 0) return notify('Enter a valid amount.', 'error');
+        const payload = { source: document.getElementById('crud-exp-source').value, category: document.getElementById('crud-exp-category').value, payee: document.getElementById('crud-exp-payee').value.trim() || 'Payee', purpose: document.getElementById('crud-exp-purpose').value.trim() || 'Expense', amount };
+        if (isEdit && state.expenses[idx]) state.expenses[idx] = { ...state.expenses[idx], ...payload };
+        else state.expenses.unshift({ id: 'PCV-' + (state.expenses.length + 101), date: todayISO(), ...payload });
+        closeModal('modal-crud'); saveState(); refreshAll(); notify('Cashout voucher saved.');
+      } else if (entity === 'booking') {
+        const court = document.getElementById('crud-bk-court').value, mode = document.getElementById('crud-bk-mode').value, date = document.getElementById('crud-bk-date').value || todayISO(), start = document.getElementById('crud-bk-start').value, end = document.getElementById('crud-bk-end').value;
+        const conflict = state.bookings.some((b, i) => i !== idx && b.court === court && b.date === date && start < b.end && end > b.start);
+        if (conflict) return notify(`Conflict: ${court} is already booked during ${start}–${end}.`, 'error');
+        const payload = { date, start, end, court, mode, player: document.getElementById('crud-bk-player').value.trim() || 'Walk-In Guest', coach: document.getElementById('crud-bk-coach').value.trim(), fee: Number(document.getElementById('crud-bk-fee').value) || 0, status: isEdit ? state.bookings[idx].status : 'Confirmed' };
+        if (isEdit && state.bookings[idx]) state.bookings[idx] = payload; else state.bookings.unshift(payload);
+        closeModal('modal-crud'); saveState(); renderCourts(); notify('Booking saved.');
+      } else if (entity === 'user') {
+        const fullName = document.getElementById('crud-usr-name').value.trim(), username = document.getElementById('crud-usr-username').value.trim(), pass = document.getElementById('crud-usr-pass').value, role = document.getElementById('crud-usr-role').value;
+        if (!fullName || !username) return notify('Name and Username required.', 'error');
+        if (!isEdit) {
+          if (!pass) return notify('Password required.', 'error');
+          state.users.push({ fullName, username, pass, role });
+          addLog('SETTINGS', 'User Created', `Added user "${username}" (${role})`);
+        } else {
+          const u = state.users[idx];
+          u.fullName = fullName;
+          if (u.role !== 'SUPERADMIN') { u.username = username; u.role = role; }
+          if (pass) {
+            if (!isSuperAdmin()) return notify('Only SuperAdmin can edit passwords.', 'error');
+            u.pass = pass;
+          }
+          addLog('SETTINGS', 'User Updated', `Updated user "${u.username}"`);
+        }
+        closeModal('modal-crud'); saveState(); renderUsersTable(); renderPresenceTable(); notify('User saved.');
+      }
+    }
+
     function refreshAll() {
       ensureTabAndRightsIntegrity();
       document.getElementById('header-user-label').textContent = sessionUser ? (sessionUser.fullName || sessionUser.username) : 'Signed Out';
@@ -2397,11 +2610,8 @@ function doGet(e) {
       document.getElementById('bk-date').value = todayISO();
       updateClock(); setInterval(updateClock, 1000);
       showAuthGate();
-      // Initial pull from Google Sheets & 15s real-time polling
       pullFromGoogleSheets(true);
-      setInterval(() => {
-        if (document.visibilityState === 'visible') pullFromGoogleSheets(true);
-      }, REALTIME_POLL_MS);
+      setInterval(() => { if (document.visibilityState === 'visible') pullFromGoogleSheets(true); }, REALTIME_POLL_MS);
     });
   </script>
 </body>
