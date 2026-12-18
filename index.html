@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Leyte Lawn Tennis Club — POS & Club Management Suite (v24)</title>
+  <title>Leyte Lawn Tennis Club — POS & Club Management Suite (v26)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -226,7 +226,7 @@
         <div class="min-w-0">
           <div class="font-extrabold text-sm tracking-tight leading-tight truncate flex items-center gap-2">
             <span id="header-club-name">Leyte Lawn Tennis Club</span>
-            <span class="hidden sm:inline-block text-[10px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 font-semibold group-hover:bg-amber-400 group-hover:text-emerald-950 transition">v24</span>
+            <span class="hidden sm:inline-block text-[10px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 font-semibold group-hover:bg-amber-400 group-hover:text-emerald-950 transition">v26</span>
           </div>
           <div id="header-club-subtitle" class="text-[11px] text-emerald-200/90 truncate">Tacloban City, Leyte • POS &amp; Court Management</div>
         </div>
@@ -282,7 +282,7 @@
         </div>
       </div>
       <div class="mt-auto p-3.5 border-t border-slate-100 bg-slate-50/80 text-[11px] text-slate-500 flex items-center justify-between">
-        <span class="font-semibold">LLTC POS Suite v24</span>
+        <span class="font-semibold">LLTC POS Suite v26</span>
         <span class="inline-flex items-center gap-1 text-emerald-700 font-bold"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live Sync</span>
       </div>
     </aside>
@@ -1156,7 +1156,7 @@
   <div id="thermal-receipt-area" class="hidden"></div>
 
   <script>
-    const STORAGE_KEY = 'lltc_pos_state_v24';
+    const STORAGE_KEY = 'lltc_pos_state_v26';
     const HARDCODED_SHEET_URL = 'https://docs.google.com/spreadsheets/d/12iAlrJbrEfAPR8T1X8stR5Zxz1T6LXl54dNa5NdsKtw/edit?gid=1#gid=1';
     const HARDCODED_SHEET_ID = '12iAlrJbrEfAPR8T1X8stR5Zxz1T6LXl54dNa5NdsKtw';
     const HARDCODED_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycby1-O-gNzkFopJ0oLYVL3EMaeYhCSNMG0ot6DtwOhaBz1S-hC8QscLlYaoLYTXJZubCJA/exec';
@@ -2179,7 +2179,7 @@
         <div style="text-align:center;font-weight:bold;">${state.branding.clubName}</div>
         <div style="text-align:center;font-size:10px;">${state.branding.subtitle}</div>
         <div style="border-top:1px dashed #000;margin:4px 0;"></div>
-        <div style="text-align:center;font-weight:bold;">${mode1 === 'Charge to A/R' && !split ? 'CHARGE SLIP' : 'OFFICIAL RECEIPT'}</div>
+        <div style="text-align:center;font-weight:bold;">${mode1 === 'Charge to A/R' && !split ? 'CHARGE SLIP' : 'TRANSACTION SLIP'}</div>
         <div>Ref: ${ref} | Shift: ${activeShift.id}</div>
         <div>Customer: ${cust}</div>
         <div style="border-top:1px dashed #000;margin:4px 0;"></div>
@@ -2241,7 +2241,7 @@
         lines.push({ label: 'Cash Tendered', amount: d.tendered });
         lines.push({ label: 'Change', amount: d.change });
       }
-      printThermal(d.mode1 === 'Charge to A/R' && !d.splitPayment ? 'CHARGE SLIP' : 'OFFICIAL RECEIPT', d.ref, d.cust, lines, d.total, d.mode);
+      printThermal(d.mode1 === 'Charge to A/R' && !d.splitPayment ? 'CHARGE SLIP' : 'TRANSACTION SLIP', d.ref, d.cust, lines, d.total, d.mode);
       posCart = [];
       document.getElementById('pos-cash-tendered').value = '';
       document.getElementById('pos-split-toggle').checked = false;
@@ -2282,6 +2282,23 @@
       closeModal('modal-void-tx');
       refreshAll();
       notify(`Transaction ${t.ref} voided by ${t.voidedBy}.`);
+    }
+
+    function reprintTransaction(idx) {
+      const t = state.transactions[idx];
+      if (!t) return;
+      const lines = [
+        { label: t.details || 'Transaction Item', amount: t.amount }
+      ];
+      if (t.cashTendered > 0) {
+        lines.push({ label: 'Cash Tendered', amount: t.cashTendered });
+        lines.push({ label: 'Change', amount: t.change || 0 });
+      }
+      const modeLabel = t.voided
+        ? `${t.paymentMode || 'N/A'} | VOIDED by ${t.voidedBy || 'Admin'}${t.voidReason ? ' (' + t.voidReason + ')' : ''}${t.voidedAt ? ' on ' + t.voidedAt : ''}`
+        : (t.paymentMode || 'N/A');
+      const title = t.voided ? 'VOIDED TRANSACTION (REPRINT)' : 'TRANSACTION SLIP (REPRINT)';
+      printThermal(title, `${t.ref} (${t.date})`, t.customer || 'Walk-In Guest', lines, t.amount, modeLabel);
     }
 
     function onMatchModeChange() { document.getElementById('match-set-rate').value = document.getElementById('match-mode').value === 'Open Play' ? state.settings.openPlayRate : state.settings.regularRate; applyMatchBaseRate(); }
@@ -2587,7 +2604,12 @@
           <td class="p-3">${t.details}${t.voided && t.voidReason ? `<div class="text-[10px] text-rose-600">Reason: ${t.voidReason}</div>` : ''}</td>
           <td class="p-3">${t.paymentMode}</td>
           <td class="p-3 text-right mono font-bold">${peso(t.amount)}</td>
-          <td class="p-3 text-right">${t.voided ? '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">VOID</span>' : `<button onclick="openVoidTxModal(${idx})" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Void</button>`}</td>
+          <td class="p-3 text-right whitespace-nowrap space-x-1 no-underline">
+            <button onclick="reprintTransaction(${idx})" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold text-[11px]">🖨️ Reprint</button>
+            ${t.voided
+              ? '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">VOID</span>'
+              : `<button onclick="openVoidTxModal(${idx})" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px]">Void</button>`}
+          </td>
         </tr>`).join('') || '<tr><td colspan="7" class="p-6 text-center text-slate-400">No transactions yet.</td></tr>';
 
       const active = getActiveShift();
@@ -2918,7 +2940,7 @@
     function exportPrelinkedHTML() {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html' }));
-      a.download = 'leyte-lawn-tennis-club-pos-v24-prelinked.html'; a.click();
+      a.download = 'leyte-lawn-tennis-club-pos-v26-prelinked.html'; a.click();
     }
     function handleEasyFileUpload(e) {
       const f = e.target.files[0]; if (!f) return;
@@ -2942,120 +2964,269 @@
 
     function openCrudModal(entity, idx) {
       _crudEntity = entity;
-      _crudIndex = typeof idx === 'number' ? idx : -1;
-      const isEdit = _crudIndex >= 0;
-      const f = document.getElementById('crud-modal-fields');
+      _crudIndex = idx;
+      const isEdit = idx >= 0;
       const titleEl = document.getElementById('crud-modal-title');
+      const box = document.getElementById('crud-modal-fields');
+      const saveBtn = document.getElementById('crud-modal-save-btn');
+      const inpCls = 'w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white';
+      const lblCls = 'block font-semibold text-slate-600 mb-1';
+      let html = '';
+
       if (entity === 'catalog') {
-        const it = isEdit ? state.catalog[_crudIndex] : {};
-        titleEl.textContent = isEdit ? '✏️ Edit Catalog Item' : '➕ Add Catalog Item';
-        f.innerHTML = `<div class="space-y-2.5"><div><label class="block font-semibold mb-1">Item Name *</label><input id="cm-name" value="${it.name || ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div><label class="block font-semibold mb-1">Category</label><select id="cm-cat" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">${toOpts(state.dropdowns.catalogCategories)}</select></div><div class="grid grid-cols-2 gap-2"><div><label class="block font-semibold mb-1">Member Price (₱)</label><input id="cm-mem" type="number" min="0" value="${it.memberPrice ?? 0}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div><div><label class="block font-semibold mb-1">Guest Price (₱)</label><input id="cm-guest" type="number" min="0" value="${it.guestPrice ?? 0}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div></div><label class="flex items-center gap-2 font-semibold"><input id="cm-pos" type="checkbox" ${it.inQuickPos !== false ? 'checked' : ''} /><span>Show in Quick POS</span></label></div>`;
-        if (it.category) document.getElementById('cm-cat').value = it.category;
+        const c = isEdit ? state.catalog[idx] : { name: '', category: state.dropdowns.catalogCategories[0] || 'Pro Shop & Balls', memberPrice: '', guestPrice: '', inQuickPos: true };
+        titleEl.textContent = isEdit ? `✏️ Edit Catalog Item: ${c.name}` : '➕ Add Catalog Item';
+        saveBtn.textContent = isEdit ? 'Save Changes' : 'Add Catalog Item';
+        html = `
+          <div><label class="${lblCls}">Item / Service Name *</label><input id="crud-cat-name" type="text" value="${c.name || ''}" class="${inpCls}" placeholder="e.g. Dunlop Fort Balls" /></div>
+          <div><label class="${lblCls}">Category</label><select id="crud-cat-cat" class="${inpCls} font-semibold">${toOpts(state.dropdowns.catalogCategories)}</select></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="${lblCls}">Member Price (₱)</label><input id="crud-cat-mem" type="number" min="0" value="${c.memberPrice ?? ''}" class="${inpCls} mono font-bold" /></div>
+            <div><label class="${lblCls}">Guest Price (₱)</label><input id="crud-cat-guest" type="number" min="0" value="${c.guestPrice ?? ''}" class="${inpCls} mono font-bold" /></div>
+          </div>
+          <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer"><input id="crud-cat-quick" type="checkbox" ${c.inQuickPos !== false ? 'checked' : ''} class="rounded text-emerald-700" /><span>Show in Quick POS Grid</span></label>`;
+        box.innerHTML = html;
+        document.getElementById('crud-cat-cat').value = c.category || state.dropdowns.catalogCategories[0] || '';
       } else if (entity === 'inventory') {
-        const it = isEdit ? state.inventory[_crudIndex] : {};
-        titleEl.textContent = isEdit ? '✏️ Edit Inventory Item' : '➕ Add Inventory Item';
-        f.innerHTML = `<div class="space-y-2.5"><div class="grid grid-cols-2 gap-2"><div><label class="block font-semibold mb-1">SKU</label><input id="cm-sku" value="${it.sku || ('INV-' + String(state.inventory.length + 1).padStart(2,'0'))}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono" /></div><div><label class="block font-semibold mb-1">Stock</label><input id="cm-stock" type="number" min="0" value="${it.stock ?? 0}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div></div><div><label class="block font-semibold mb-1">Item Name *</label><input id="cm-name" value="${it.name || ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div><label class="block font-semibold mb-1">Unit Price (₱)</label><input id="cm-price" type="number" min="0" value="${it.price ?? 0}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div><label class="flex items-center gap-2 font-semibold"><input id="cm-pos" type="checkbox" ${it.inQuickPos ? 'checked' : ''} /><span>Pin to Quick POS</span></label></div>`;
+        const inv = isEdit ? state.inventory[idx] : { sku: 'INV-' + String(state.inventory.length + 1).padStart(2,'0'), name: '', stock: 0, price: 0, inQuickPos: false };
+        titleEl.textContent = isEdit ? `✏️ Edit Inventory Item: ${inv.name}` : '➕ Add Inventory Item';
+        saveBtn.textContent = isEdit ? 'Save Changes' : 'Add Inventory Item';
+        html = `
+          <div class="grid grid-cols-3 gap-3">
+            <div><label class="${lblCls}">SKU</label><input id="crud-inv-sku" type="text" value="${inv.sku || ''}" class="${inpCls} mono" /></div>
+            <div class="col-span-2"><label class="${lblCls}">Item Name *</label><input id="crud-inv-name" type="text" value="${inv.name || ''}" class="${inpCls}" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="${lblCls}">Stock Quantity</label><input id="crud-inv-stock" type="number" min="0" value="${inv.stock ?? 0}" class="${inpCls} mono font-bold" /></div>
+            <div><label class="${lblCls}">Unit Price (₱)</label><input id="crud-inv-price" type="number" min="0" value="${inv.price ?? 0}" class="${inpCls} mono font-bold" /></div>
+          </div>
+          <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer"><input id="crud-inv-quick" type="checkbox" ${inv.inQuickPos ? 'checked' : ''} class="rounded text-emerald-700" /><span>Pin to Quick POS Grid</span></label>`;
+        box.innerHTML = html;
       } else if (entity === 'ar') {
-        const it = isEdit ? state.pendingAR[_crudIndex] : {};
-        titleEl.textContent = isEdit ? '✏️ Edit A/R Charge' : '➕ Add A/R Charge';
-        f.innerHTML = `<div class="space-y-2.5"><div><label class="block font-semibold mb-1">Account / Player *</label><input id="cm-account" value="${it.account || ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div><label class="block font-semibold mb-1">Details *</label><input id="cm-details" value="${it.details || ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div class="grid grid-cols-2 gap-2"><div><label class="block font-semibold mb-1">Amount (₱)</label><input id="cm-balance" type="number" min="0" value="${it.balance ?? 0}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div><div><label class="block font-semibold mb-1">Date</label><input id="cm-date" type="date" value="${it.date || todayISO()}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div></div><div><label class="block font-semibold mb-1">Status</label><select id="cm-status" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"><option value="Unpaid">Unpaid</option><option value="Paid">Paid</option></select></div></div>`;
-        document.getElementById('cm-status').value = it.status || 'Unpaid';
+        const a = isEdit ? state.pendingAR[idx] : { date: todayISO(), account: '', details: '', balance: '', status: 'Unpaid' };
+        titleEl.textContent = isEdit ? `✏️ Edit A/R Charge: ${a.id}` : '➕ Add Pending A/R Charge';
+        saveBtn.textContent = isEdit ? 'Save Changes' : 'Add Charge';
+        html = `
+          <div><label class="${lblCls}">Account / Member Name *</label><input id="crud-ar-acct" type="text" list="crud-member-datalist" value="${a.account || ''}" class="${inpCls}" /><datalist id="crud-member-datalist">${state.members.map(m => `<option value="${m.name}"></option>`).join('')}</datalist></div>
+          <div><label class="${lblCls}">Charge Details *</label><input id="crud-ar-det" type="text" value="${a.details || ''}" class="${inpCls}" /></div>
+          <div class="grid grid-cols-3 gap-3">
+            <div><label class="${lblCls}">Date</label><input id="crud-ar-date" type="date" value="${a.date || todayISO()}" class="${inpCls}" /></div>
+            <div><label class="${lblCls}">Amount (₱)</label><input id="crud-ar-amt" type="number" min="0" value="${a.balance ?? ''}" class="${inpCls} mono font-bold" /></div>
+            <div><label class="${lblCls}">Status</label><select id="crud-ar-status" class="${inpCls} font-bold"><option value="Unpaid" ${a.status==='Unpaid'?'selected':''}>Unpaid</option><option value="Paid" ${a.status==='Paid'?'selected':''}>Paid</option></select></div>
+          </div>`;
+        box.innerHTML = html;
       } else if (entity === 'expense') {
-        titleEl.textContent = '➕ Add Expense / Cashout Voucher';
-        f.innerHTML = `<div class="space-y-2.5"><div class="grid grid-cols-2 gap-2"><div><label class="block font-semibold mb-1">Date</label><input id="cm-date" type="date" value="${todayISO()}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div><label class="block font-semibold mb-1">Category</label><select id="cm-cat" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">${toOpts(state.dropdowns.expenseCategories)}</select></div></div><div><label class="block font-semibold mb-1">Payee *</label><input id="cm-payee" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div><label class="block font-semibold mb-1">Purpose *</label><input id="cm-purpose" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div class="grid grid-cols-2 gap-2"><div><label class="block font-semibold mb-1">Amount (₱)</label><input id="cm-amount" type="number" min="0" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div><div><label class="block font-semibold mb-1">Source</label><select id="cm-source" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"><option value="POS Register Cash Drawer">POS Register Cash Drawer</option><option value="Club Bank / GCash">Club Bank / GCash</option></select></div></div></div>`;
-      } else if (entity === 'user') {
-        const it = isEdit ? state.users[_crudIndex] : {};
-        titleEl.textContent = isEdit ? '✏️ Edit User Account' : '➕ Add User Account';
-        const showPassField = !isEdit || isSuperAdmin();
-        f.innerHTML = `<div class="space-y-2.5"><div><label class="block font-semibold mb-1">Full Name *</label><input id="cm-fullname" value="${it.fullName || ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div class="grid grid-cols-2 gap-2"><div><label class="block font-semibold mb-1">Username *</label><input id="cm-username" value="${it.username || ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div><label class="block font-semibold mb-1">Role</label><select id="cm-role" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">${toOpts(ROLES)}</select></div></div>${showPassField ? `<div><label class="block font-semibold mb-1">Password ${isEdit ? '(leave blank to keep)' : '*'}</label><input id="cm-pass" type="password" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono" /></div>` : ''}</div>`;
-        if (it.role) document.getElementById('cm-role').value = it.role;
+        const e = isEdit ? state.expenses[idx] : { date: todayISO(), category: state.dropdowns.expenseCategories[0] || 'Other Club Fees', payee: '', purpose: '', amount: '', source: 'POS Register Cash Drawer' };
+        titleEl.textContent = isEdit ? `✏️ Edit Expense: ${e.id}` : '💸 New Cashout Voucher / Expense';
+        saveBtn.textContent = isEdit ? 'Save Changes' : 'Save Expense';
+        html = `
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="${lblCls}">Date</label><input id="crud-exp-date" type="date" value="${e.date || todayISO()}" class="${inpCls}" /></div>
+            <div><label class="${lblCls}">Category</label><select id="crud-exp-cat" class="${inpCls} font-semibold">${toOpts(state.dropdowns.expenseCategories)}</select></div>
+          </div>
+          <div><label class="${lblCls}">Payee *</label><input id="crud-exp-payee" type="text" value="${e.payee || ''}" class="${inpCls}" placeholder="Recipient name" /></div>
+          <div><label class="${lblCls}">Purpose *</label><input id="crud-exp-purp" type="text" value="${e.purpose || ''}" class="${inpCls}" placeholder="Description of expense" /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="${lblCls}">Amount (₱) *</label><input id="crud-exp-amt" type="number" min="0" step="0.01" value="${e.amount ?? ''}" class="${inpCls} mono font-bold" /></div>
+            <div><label class="${lblCls}">Source</label><select id="crud-exp-src" class="${inpCls} font-semibold"><option value="POS Register Cash Drawer">POS Register Cash Drawer</option><option value="Club Bank / GCash">Club Bank / GCash</option></select></div>
+          </div>`;
+        box.innerHTML = html;
+        document.getElementById('crud-exp-cat').value = e.category || '';
+        document.getElementById('crud-exp-src').value = e.source || 'POS Register Cash Drawer';
       } else if (entity === 'booking') {
-        const it = isEdit ? state.bookings[_crudIndex] : {};
-        titleEl.textContent = isEdit ? '✏️ Edit Court Booking' : '➕ Add Court Booking';
-        f.innerHTML = `<div class="space-y-2.5"><div class="grid grid-cols-2 gap-2"><div><label class="block font-semibold mb-1">Court</label><select id="cm-court" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">${toOpts(getCourtSlots())}</select></div><div><label class="block font-semibold mb-1">Mode</label><select id="cm-mode" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">${toOpts(state.dropdowns.gameModes)}</select></div></div><div class="grid grid-cols-3 gap-2"><div><label class="block font-semibold mb-1">Date</label><input id="cm-date" type="date" value="${it.date || todayISO()}" class="w-full border border-slate-300 rounded-lg px-2 py-1.5" /></div><div><label class="block font-semibold mb-1">Start</label><input id="cm-start" type="time" value="${it.start || '07:00'}" class="w-full border border-slate-300 rounded-lg px-2 py-1.5" /></div><div><label class="block font-semibold mb-1">End</label><input id="cm-end" type="time" value="${it.end || '08:00'}" class="w-full border border-slate-300 rounded-lg px-2 py-1.5" /></div></div><div class="grid grid-cols-2 gap-2"><div><label class="block font-semibold mb-1">Player / Group</label><input id="cm-player" value="${it.player || ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div><label class="block font-semibold mb-1">Coach (Optional)</label><input id="cm-coach" value="${it.coach || ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div></div><div><label class="block font-semibold mb-1">Fee (₱)</label><input id="cm-fee" type="number" min="0" value="${it.fee ?? 180}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div></div>`;
-        if (it.court) document.getElementById('cm-court').value = it.court;
-        if (it.mode) document.getElementById('cm-mode').value = it.mode;
+        const b = isEdit ? state.bookings[idx] : { date: todayISO(), start: '07:00', end: '08:00', court: getCourtSlots()[0], mode: state.dropdowns.gameModes[0], player: '', coach: '', fee: 180, status: 'Confirmed' };
+        titleEl.textContent = isEdit ? '✏️ Edit Court Booking' : '📅 New Court Booking';
+        saveBtn.textContent = isEdit ? 'Save Changes' : 'Save Booking';
+        html = `
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="${lblCls}">Court</label><select id="crud-bk-court" class="${inpCls} font-semibold">${toOpts(getCourtSlots())}</select></div>
+            <div><label class="${lblCls}">Mode</label><select id="crud-bk-mode" class="${inpCls} font-semibold">${toOpts(state.dropdowns.gameModes)}</select></div>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div><label class="${lblCls}">Date</label><input id="crud-bk-date" type="date" value="${b.date || todayISO()}" class="${inpCls}" /></div>
+            <div><label class="${lblCls}">Start</label><input id="crud-bk-start" type="time" value="${b.start || '07:00'}" class="${inpCls}" /></div>
+            <div><label class="${lblCls}">End</label><input id="crud-bk-end" type="time" value="${b.end || '08:00'}" class="${inpCls}" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="${lblCls}">Player / Group *</label><input id="crud-bk-player" type="text" list="crud-bk-memlist" value="${b.player || ''}" class="${inpCls}" /><datalist id="crud-bk-memlist">${state.members.map(m => `<option value="${m.name}"></option>`).join('')}</datalist></div>
+            <div><label class="${lblCls}">Coach (Optional)</label><input id="crud-bk-coach" type="text" value="${b.coach || ''}" class="${inpCls}" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="${lblCls}">Fee (₱)</label><input id="crud-bk-fee" type="number" min="0" value="${b.fee ?? 180}" class="${inpCls} mono font-bold" /></div>
+            <div><label class="${lblCls}">Status</label><select id="crud-bk-status" class="${inpCls} font-bold"><option value="Confirmed">Confirmed</option><option value="Pending">Pending</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option></select></div>
+          </div>`;
+        box.innerHTML = html;
+        document.getElementById('crud-bk-court').value = b.court || getCourtSlots()[0];
+        document.getElementById('crud-bk-mode').value = b.mode || state.dropdowns.gameModes[0];
+        document.getElementById('crud-bk-status').value = b.status || 'Confirmed';
+      } else if (entity === 'user') {
+        if (isEdit && !isSuperAdmin()) return notify('Only SuperAdmin can edit user accounts.', 'error');
+        const u = isEdit ? state.users[idx] : { fullName: '', username: '', pass: '', role: 'CASHIER' };
+        titleEl.textContent = isEdit ? `✏️ Edit User: ${u.username}` : '🔐 Add User Account';
+        saveBtn.textContent = isEdit ? 'Save Changes' : 'Add User';
+        html = `
+          <div><label class="${lblCls}">Full Name *</label><input id="crud-usr-name" type="text" value="${u.fullName || ''}" class="${inpCls}" /></div>
+          <div><label class="${lblCls}">Username *</label><input id="crud-usr-un" type="text" value="${u.username || ''}" ${isEdit ? 'readonly' : ''} class="${inpCls} mono ${isEdit ? 'bg-slate-100' : ''}" /></div>
+          ${!isEdit ? `<div><label class="${lblCls}">Password *</label><input id="crud-usr-pw" type="password" class="${inpCls} mono" placeholder="Min 4 chars" /></div>` : ''}
+          <div><label class="${lblCls}">Role</label><select id="crud-usr-role" class="${inpCls} font-bold">${ROLES.map(r => `<option value="${r}" ${u.role===r?'selected':''}>${r}</option>`).join('')}</select></div>`;
+        box.innerHTML = html;
       }
+
       document.getElementById('modal-crud').classList.remove('hidden');
     }
 
     function submitUnifiedCrudModal() {
-      const e = _crudEntity, isEdit = _crudIndex >= 0;
-      if (e === 'catalog') {
-        const name = document.getElementById('cm-name').value.trim(); if (!name) return notify('Name required.', 'error');
-        const obj = { id: isEdit ? state.catalog[_crudIndex].id : 'CAT-' + (state.catalog.length + 1), name, category: document.getElementById('cm-cat').value, memberPrice: Number(document.getElementById('cm-mem').value) || 0, guestPrice: Number(document.getElementById('cm-guest').value) || 0, inQuickPos: document.getElementById('cm-pos').checked };
-        if (isEdit) state.catalog[_crudIndex] = obj; else state.catalog.push(obj);
-      } else if (e === 'inventory') {
-        const name = document.getElementById('cm-name').value.trim(); if (!name) return notify('Name required.', 'error');
-        const obj = { sku: document.getElementById('cm-sku').value.trim() || 'INV-X', name, stock: Number(document.getElementById('cm-stock').value) || 0, price: Number(document.getElementById('cm-price').value) || 0, inQuickPos: document.getElementById('cm-pos').checked };
-        if (isEdit) state.inventory[_crudIndex] = obj; else state.inventory.push(obj);
-      } else if (e === 'ar') {
-        const account = document.getElementById('cm-account').value.trim(), details = document.getElementById('cm-details').value.trim(); if (!account || !details) return notify('Account and details required.', 'error');
-        const obj = { id: isEdit ? state.pendingAR[_crudIndex].id : 'AR-' + (state.pendingAR.length + 101), date: document.getElementById('cm-date').value || todayISO(), account, details, balance: Number(document.getElementById('cm-balance').value) || 0, status: document.getElementById('cm-status').value };
-        if (isEdit) state.pendingAR[_crudIndex] = obj; else state.pendingAR.unshift(obj);
-      } else if (e === 'expense') {
-        const payee = document.getElementById('cm-payee').value.trim(), purpose = document.getElementById('cm-purpose').value.trim(), amount = Number(document.getElementById('cm-amount').value) || 0;
-        if (!payee || !purpose || amount <= 0) return notify('Complete payee, purpose, and valid amount.', 'error');
-        const active = getActiveShift();
-        state.expenses.unshift({ id: 'EXP-' + (state.expenses.length + 101), date: document.getElementById('cm-date').value || todayISO(), shiftId: active ? active.id : '', category: document.getElementById('cm-cat').value, payee, purpose, amount, source: document.getElementById('cm-source').value });
-      } else if (e === 'user') {
-        const fullName = document.getElementById('cm-fullname').value.trim(), username = document.getElementById('cm-username').value.trim(), role = document.getElementById('cm-role').value;
-        const passEl = document.getElementById('cm-pass'); const newPass = passEl ? passEl.value : '';
-        if (!fullName || !username) return notify('Full Name and Username required.', 'error');
-        if (!isEdit && (!newPass || newPass.length < 4)) return notify('Password (min 4 chars) required.', 'error');
-        if (isEdit) {
-          state.users[_crudIndex].fullName = fullName; state.users[_crudIndex].username = username; state.users[_crudIndex].role = role;
-          if (newPass && isSuperAdmin()) state.users[_crudIndex].pass = newPass;
-        } else { state.users.push({ fullName, username, pass: newPass, role }); }
-      } else if (e === 'booking') {
-        const obj = { court: document.getElementById('cm-court').value, mode: document.getElementById('cm-mode').value, date: document.getElementById('cm-date').value || todayISO(), start: document.getElementById('cm-start').value, end: document.getElementById('cm-end').value, player: document.getElementById('cm-player').value.trim() || 'Walk-In Guest', coach: document.getElementById('cm-coach').value.trim(), fee: Number(document.getElementById('cm-fee').value) || 0, status: 'Confirmed' };
-        if (isEdit) state.bookings[_crudIndex] = obj; else state.bookings.unshift(obj);
-      }
-      closeModal('modal-crud'); saveState(); refreshAll(); notify('Saved successfully.');
-    }
+      const e = _crudEntity, idx = _crudIndex, isEdit = idx >= 0;
 
-    function updateShiftButtonsUI() {
-      const active = getActiveShift();
-      const openBtn = document.getElementById('header-open-shift-btn');
-      const endBtn = document.getElementById('header-end-shift-btn');
-      const banner = document.getElementById('active-shift-banner');
-      if (openBtn) openBtn.classList.toggle('hidden', !!active);
-      if (endBtn) endBtn.classList.toggle('hidden', !active);
-      if (banner) {
-        if (active) {
-          banner.className = 'text-xs font-bold px-3 py-1.5 rounded-xl border bg-emerald-50 text-emerald-900 border-emerald-300';
-          banner.textContent = `🟢 Active Shift: ${active.id} • Opening Float: ${peso(active.openingBalance)}`;
+      if (e === 'catalog') {
+        const name = document.getElementById('crud-cat-name').value.trim();
+        if (!name) return notify('Enter an item name.', 'error');
+        const obj = {
+          id: isEdit ? state.catalog[idx].id : 'CAT-' + (state.catalog.length + 1),
+          name,
+          category: document.getElementById('crud-cat-cat').value,
+          memberPrice: Number(document.getElementById('crud-cat-mem').value) || 0,
+          guestPrice: Number(document.getElementById('crud-cat-guest').value) || 0,
+          inQuickPos: document.getElementById('crud-cat-quick').checked
+        };
+        if (isEdit) state.catalog[idx] = obj; else state.catalog.push(obj);
+        notify(isEdit ? 'Catalog item updated.' : 'Catalog item added.');
+      } else if (e === 'inventory') {
+        const name = document.getElementById('crud-inv-name').value.trim();
+        if (!name) return notify('Enter an item name.', 'error');
+        const obj = {
+          sku: document.getElementById('crud-inv-sku').value.trim() || 'INV-' + (state.inventory.length + 1),
+          name,
+          stock: Number(document.getElementById('crud-inv-stock').value) || 0,
+          price: Number(document.getElementById('crud-inv-price').value) || 0,
+          inQuickPos: document.getElementById('crud-inv-quick').checked
+        };
+        if (isEdit) state.inventory[idx] = obj; else state.inventory.push(obj);
+        notify(isEdit ? 'Inventory item updated.' : 'Inventory item added.');
+      } else if (e === 'ar') {
+        const account = document.getElementById('crud-ar-acct').value.trim();
+        const details = document.getElementById('crud-ar-det').value.trim();
+        const balance = Number(document.getElementById('crud-ar-amt').value) || 0;
+        if (!account || !details) return notify('Account and details are required.', 'error');
+        const status = document.getElementById('crud-ar-status').value;
+        const obj = {
+          id: isEdit ? state.pendingAR[idx].id : 'AR-' + (state.pendingAR.length + 101),
+          date: document.getElementById('crud-ar-date').value || todayISO(),
+          account, details, balance: status === 'Paid' ? 0 : balance, status
+        };
+        if (isEdit) state.pendingAR[idx] = obj; else state.pendingAR.unshift(obj);
+        notify(isEdit ? 'A/R charge updated.' : 'A/R charge added.');
+      } else if (e === 'expense') {
+        const amt = Number(document.getElementById('crud-exp-amt').value) || 0;
+        const payee = document.getElementById('crud-exp-payee').value.trim();
+        const purpose = document.getElementById('crud-exp-purp').value.trim();
+        if (amt <= 0 || !payee) return notify('Enter valid payee and amount.', 'error');
+        const active = getActiveShift();
+        const obj = {
+          id: isEdit ? state.expenses[idx].id : 'PCV-' + String(state.expenses.length + 1).padStart(3,'0'),
+          date: document.getElementById('crud-exp-date').value || todayISO(),
+          shiftId: isEdit ? (state.expenses[idx].shiftId || '') : (active ? active.id : ''),
+          category: document.getElementById('crud-exp-cat').value,
+          payee, purpose: purpose || '-', amount: amt,
+          source: document.getElementById('crud-exp-src').value
+        };
+        if (isEdit) state.expenses[idx] = obj; else state.expenses.unshift(obj);
+        notify(isEdit ? 'Expense updated.' : 'Cashout voucher saved.');
+      } else if (e === 'booking') {
+        const court = document.getElementById('crud-bk-court').value;
+        const date = document.getElementById('crud-bk-date').value || todayISO();
+        const start = document.getElementById('crud-bk-start').value;
+        const end = document.getElementById('crud-bk-end').value;
+        const conflict = state.bookings.some((b, bi) => bi !== idx && b.court === court && b.date === date && start < b.end && end > b.start);
+        if (conflict) return notify(`Conflict: ${court} is already booked during ${start}–${end}.`, 'error');
+        const obj = {
+          date, start, end, court,
+          mode: document.getElementById('crud-bk-mode').value,
+          player: document.getElementById('crud-bk-player').value.trim() || 'Walk-In Guest',
+          coach: document.getElementById('crud-bk-coach').value.trim(),
+          fee: Number(document.getElementById('crud-bk-fee').value) || 0,
+          status: document.getElementById('crud-bk-status').value
+        };
+        if (isEdit) state.bookings[idx] = obj; else state.bookings.unshift(obj);
+        notify(isEdit ? 'Booking updated.' : 'Court booking saved.');
+      } else if (e === 'user') {
+        const fullName = document.getElementById('crud-usr-name').value.trim();
+        const username = document.getElementById('crud-usr-un').value.trim();
+        const role = document.getElementById('crud-usr-role').value;
+        if (!fullName || !username) return notify('Name and username are required.', 'error');
+        if (isEdit) {
+          state.users[idx].fullName = fullName;
+          state.users[idx].role = role;
+          addLog('SETTINGS', 'Edited User', `Updated "${username}" (Role: ${role})`);
         } else {
-          banner.className = 'text-xs font-bold px-3 py-1.5 rounded-xl border bg-rose-50 text-rose-800 border-rose-200';
-          banner.textContent = '🔴 No Active Shift — Open a Shift to Transact';
+          const pass = document.getElementById('crud-usr-pw').value;
+          if (!pass || pass.length < 4) return notify('Password must be at least 4 characters.', 'error');
+          if (state.users.some(u => u.username.toLowerCase() === username.toLowerCase())) return notify('Username already exists.', 'error');
+          state.users.push({ fullName, username, pass, role });
+          addLog('SETTINGS', 'Created User', `Added "${username}" (Role: ${role})`);
         }
+        notify(isEdit ? 'User updated.' : 'User account created.');
       }
+
+      closeModal('modal-crud');
+      saveState();
+      refreshAll();
     }
 
     function refreshAll() {
+      applyBranding();
+      renderSidebar();
+      populateDropdowns();
+      renderPosGameBuilder();
+      renderQuickPosGrid();
+      renderPosCart();
+      renderCourts();
+      renderMembers();
+      renderCatalogAndInv();
+      renderOrg();
+      renderFinanceViews();
+      renderUsersTable();
+      renderUserRightsMatrix();
+      renderLogs();
+      renderSettings();
+      document.getElementById('header-sod-badge').textContent = peso(state.settings.sodFloat);
       document.getElementById('header-user-label').textContent = sessionUser ? (sessionUser.fullName || sessionUser.username) : 'Signed Out';
       document.getElementById('header-role-label').textContent = sessionUser ? sessionUser.role : 'GUEST';
-      document.getElementById('header-sod-badge').textContent = peso(state.settings.sodFloat);
-      updateShiftButtonsUI();
-      applyBranding(); renderSidebar(); populateDropdowns(); renderPosGameBuilder(); renderQuickPosGrid(); renderPosCart();
-      renderCourts(); renderMembers(); renderCatalogAndInv(); renderOrg(); renderFinanceViews(); renderUsersTable(); renderUserRightsMatrix(); renderLogs(); renderSettings();
+      const active = getActiveShift();
+      const banner = document.getElementById('active-shift-banner');
+      if (banner) {
+        if (active) {
+          banner.className = 'text-xs font-bold px-3 py-1.5 rounded-xl border bg-emerald-50 text-emerald-900 border-emerald-200';
+          banner.textContent = `🟢 Open Shift: ${active.id} • Opening Float: ${peso(active.openingBalance)}`;
+        } else {
+          banner.className = 'text-xs font-bold px-3 py-1.5 rounded-xl border bg-rose-50 text-rose-800 border-rose-200';
+          banner.textContent = '🔴 No Active Shift — Open Shift Required for POS';
+        }
+      }
+      const openBtn = document.getElementById('header-open-shift-btn');
+      const endBtn = document.getElementById('header-end-shift-btn');
+      if (openBtn) openBtn.classList.toggle('hidden', !!active);
+      if (endBtn) endBtn.classList.toggle('hidden', !active);
     }
 
-    window.addEventListener('beforeunload', () => { if (_dirty) syncToGoogleSheets(true, true); });
-    window.addEventListener('pagehide', () => { if (_dirty) syncToGoogleSheets(true, true); });
+    window.addEventListener('beforeunload', () => syncToGoogleSheets(true, true));
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden' && _dirty) syncToGoogleSheets(true, true);
-      else if (document.visibilityState === 'visible') pullFromGoogleSheets(true);
+      if (document.visibilityState === 'hidden') syncToGoogleSheets(true, true);
+      else if (state.googleSheets && state.googleSheets.autoSync !== false) pullFromGoogleSheets(true);
     });
-    restartPollTimer();
 
-    document.getElementById('bk-date').value = todayISO();
-    updateClock(); setInterval(updateClock, 1000);
-    ensureGoogleSheetDefaults();
-    ensureTabAndRightsIntegrity();
-    _lastDataHash = getSnapshotHash(state);
-    showAuthGate();
-    pullFromGoogleSheets(true);
+    window.addEventListener('DOMContentLoaded', () => {
+      ensureGoogleSheetDefaults();
+      ensureTabAndRightsIntegrity();
+      _lastDataHash = getSnapshotHash(state);
+      document.getElementById('bk-date').value = todayISO();
+      updateClock(); setInterval(updateClock, 1000);
+      rebuildMatchSets(); renderMatchPlayers();
+      refreshAll();
+      showAuthGate();
+      pullFromGoogleSheets(true);
+      restartPollTimer();
+    });
   </script>
 </body>
 </html>
