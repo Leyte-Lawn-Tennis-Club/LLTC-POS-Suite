@@ -111,8 +111,8 @@
   <div id="modal-shift-gate" class="hidden fixed inset-0 z-[95] bg-slate-950/80 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 text-xs shadow-2xl border border-emerald-200">
       <div class="border-b border-slate-100 pb-2.5">
-        <h3 class="font-extrabold text-sm text-emerald-950">🧾 Shift Opening Balance &amp; Previous Day Z-Reading</h3>
-        <p class="text-slate-500 mt-0.5">Complete both steps to start today's register session.</p>
+        <h3 class="font-extrabold text-sm text-emerald-950">🧾 Open Shift — Opening Balance &amp; Previous Day Z-Reading</h3>
+        <p class="text-slate-500 mt-0.5">Opening a shift requires entry of the opening balance before transactions can be made.</p>
       </div>
 
       <div id="shift-prev-z-box" class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
@@ -132,7 +132,7 @@
       </div>
 
       <div class="space-y-1.5">
-        <label class="block font-bold text-slate-700">2. Today's Opening Balance / Float (₱)</label>
+        <label class="block font-bold text-slate-700">2. Shift Opening Balance / Float (₱) *</label>
         <input id="shift-opening-balance" type="number" min="0" step="0.01" class="w-full border border-slate-300 rounded-xl px-3 py-2 mono font-bold text-sm" />
       </div>
 
@@ -140,7 +140,79 @@
 
       <div class="flex gap-2 pt-1">
         <button type="button" onclick="signOutUser('Cancelled shift opening gate')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">Sign Out</button>
-        <button type="button" onclick="confirmShiftOpeningGate()" class="flex-1 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold">Start Register Session</button>
+        <button type="button" onclick="confirmShiftOpeningGate()" class="flex-1 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold">🟢 Open Shift &amp; Start Session</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- END SHIFT MODAL (Requires X-Report, Z-Reading & Confirmation) -->
+  <div id="modal-end-shift" class="hidden fixed inset-0 z-[95] bg-slate-950/80 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 text-xs shadow-2xl border border-rose-200">
+      <div class="border-b border-slate-100 pb-2.5">
+        <h3 class="font-extrabold text-sm text-rose-900">🛑 End Current Shift</h3>
+        <p class="text-slate-500 mt-0.5">Ending a shift requires generating both X-Report and Z-Reading and confirming below.</p>
+      </div>
+      <div id="end-shift-summary" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="printXReportForShift()" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold">📊 1. Generate X-Report</button>
+        <button type="button" onclick="printZReadingForShift()" class="py-2 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold">🧾 2. Generate Z-Reading</button>
+      </div>
+      <div class="space-y-1.5">
+        <label class="block font-bold text-slate-700">Actual Ending Cash Count (₱)</label>
+        <input id="end-shift-actual-cash" type="number" min="0" step="0.01" class="w-full border border-slate-300 rounded-xl px-3 py-2 mono font-bold text-sm" />
+      </div>
+      <label class="flex items-start gap-2 font-semibold text-slate-700 cursor-pointer bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+        <input id="end-shift-confirm-chk" type="checkbox" class="mt-0.5 rounded text-emerald-700" />
+        <span>I confirm that the X-Report and Z-Reading have been generated and I want to close this shift.</span>
+      </label>
+      <div id="end-shift-error" class="hidden text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 font-semibold"></div>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('modal-end-shift')" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">Cancel</button>
+        <button type="button" onclick="confirmEndShift()" class="flex-1 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-extrabold">🛑 Confirm &amp; End Shift</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT PRINT PREVIEW & CONFIRMATION MODAL -->
+  <div id="modal-checkout-preview" class="hidden fixed inset-0 z-[90] bg-slate-950/75 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 text-xs shadow-2xl border border-emerald-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+        <h3 class="font-extrabold text-sm text-emerald-950">🖨️ Receipt Print Preview &amp; Confirm Sale</h3>
+        <button onclick="closeModal('modal-checkout-preview')" class="font-bold text-slate-400">✕</button>
+      </div>
+      <div id="checkout-preview-body" class="p-3 bg-white border-2 border-dashed border-slate-300 rounded-xl mono text-[11px] leading-relaxed"></div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal('modal-checkout-preview')" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">Cancel / Edit</button>
+        <button type="button" onclick="finalizeConfirmedCheckout()" class="flex-1 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold">✅ Confirm &amp; Print 58mm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VOID TRANSACTION AUTHORIZATION MODAL (Admin or SuperAdmin) -->
+  <div id="modal-void-tx" class="hidden fixed inset-0 z-[95] bg-slate-950/75 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3 text-xs shadow-2xl border border-rose-200">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+        <h3 class="font-extrabold text-sm text-rose-900">⚠️ Authorize Void Transaction</h3>
+        <button onclick="closeModal('modal-void-tx')" class="font-bold text-slate-400">✕</button>
+      </div>
+      <p class="text-slate-600">Voiding <strong id="void-tx-ref" class="mono"></strong> requires Admin or SuperAdmin permission/password.</p>
+      <input id="void-tx-index" type="hidden" />
+      <div>
+        <label class="block font-semibold text-slate-700 mb-1">Admin / SuperAdmin Username</label>
+        <input id="void-auth-user" type="text" autocomplete="off" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" placeholder="Username" />
+      </div>
+      <div>
+        <label class="block font-semibold text-slate-700 mb-1">Password</label>
+        <input id="void-auth-pass" type="password" autocomplete="off" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono" placeholder="Password" />
+      </div>
+      <div>
+        <label class="block font-semibold text-slate-700 mb-1">Reason for Void *</label>
+        <input id="void-reason" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" placeholder="Enter reason..." />
+      </div>
+      <div id="void-error" class="hidden text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 font-semibold"></div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal('modal-void-tx')" class="flex-1 py-2 rounded-xl bg-slate-100 font-bold">Cancel</button>
+        <button type="button" onclick="confirmVoidTransaction()" class="flex-1 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-extrabold">Authorize Void</button>
       </div>
     </div>
   </div>
@@ -162,10 +234,12 @@
     </div>
     <div class="flex items-center gap-2 shrink-0">
       <div id="header-datetime" class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-[11px] font-semibold mono text-emerald-100"></div>
-      <button onclick="switchTab('settings'); switchSettingsSubtab('gsheet');" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-500/40 text-xs font-semibold transition" title="Linked to Leyte Lawn Tennis Club POS Database 2026">
+      <button id="header-gsheet-btn" onclick="switchTab('settings'); switchSettingsSubtab('gsheet');" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-500/40 text-xs font-semibold transition" title="Google Sheets Sync (SuperAdmin Only)">
         <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
         <span id="header-gsheet-status" class="text-emerald-100 font-bold">Sheets Sync</span>
       </button>
+      <button id="header-open-shift-btn" onclick="openShiftOpeningGate()" class="hidden sm:flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">🟢 Open Shift</button>
+      <button id="header-end-shift-btn" onclick="openEndShiftModal()" class="hidden sm:flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs font-extrabold transition">🛑 End Shift</button>
       <button onclick="openSodModal()" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition">
         <span>💰 Float:</span>
         <span id="header-sod-badge" class="mono text-amber-300 font-bold">₱3,000.00</span>
@@ -218,10 +292,13 @@
 
       <!-- 1. POS REGISTER TAB -->
       <section id="tab-pos" class="tab-panel space-y-4">
-        <div class="flex flex-wrap gap-2 bg-white p-2 rounded-xl border border-slate-200 shadow-sm w-fit">
-          <button id="pos-subbtn-register" onclick="switchPosSubtab('register')" class="subtab-btn active px-3.5 py-1.5 rounded-lg text-xs font-bold border border-transparent">🧾 Register Checkout</button>
-          <button id="pos-subbtn-match" onclick="switchPosSubtab('match')" class="subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold border border-transparent text-slate-600 hover:bg-slate-100">🎾 Per-Game Match</button>
-          <button id="pos-subbtn-petty" onclick="switchPosSubtab('petty')" class="subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold border border-transparent text-slate-600 hover:bg-slate-100">💸 Petty Cash &amp; Shift</button>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-2 bg-white p-2 rounded-xl border border-slate-200 shadow-sm w-fit">
+            <button id="pos-subbtn-register" onclick="switchPosSubtab('register')" class="subtab-btn active px-3.5 py-1.5 rounded-lg text-xs font-bold border border-transparent">🧾 Register Checkout</button>
+            <button id="pos-subbtn-match" onclick="switchPosSubtab('match')" class="subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold border border-transparent text-slate-600 hover:bg-slate-100">🎾 Per-Game Match</button>
+            <button id="pos-subbtn-petty" onclick="switchPosSubtab('petty')" class="subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold border border-transparent text-slate-600 hover:bg-slate-100">💸 Petty Cash &amp; Shift</button>
+          </div>
+          <div id="active-shift-banner" class="text-xs font-bold px-3 py-1.5 rounded-xl border bg-slate-50 text-slate-700 border-slate-200">No Active Shift</div>
         </div>
 
         <div id="pos-sub-register" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -291,11 +368,37 @@
                 <span>Total Due</span>
                 <span id="pos-cart-total" class="mono text-emerald-900">₱0.00</span>
               </div>
-              <div>
-                <label class="block font-semibold text-slate-600 mb-1">Payment Mode</label>
-                <select id="pos-payment-mode" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold bg-white"></select>
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="block font-semibold text-slate-600">Payment Mode</label>
+                  <label class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 cursor-pointer">
+                    <input id="pos-split-toggle" type="checkbox" onchange="toggleSplitPaymentUI()" class="rounded text-emerald-700" />
+                    <span>Split Payment</span>
+                  </label>
+                </div>
+                <select id="pos-payment-mode" onchange="updateCashChangeUI()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold bg-white"></select>
+                <div id="pos-split-box" class="hidden space-y-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="grid grid-cols-2 gap-2">
+                    <input id="pos-split-amt-1" type="number" min="0" step="0.01" oninput="updateSplitPaymentUI()" placeholder="Amt 1 (₱)" class="border border-slate-300 rounded-lg px-2 py-1 mono font-bold bg-white" />
+                    <select id="pos-split-mode-2" onchange="updateCashChangeUI()" class="border border-slate-300 rounded-lg px-2 py-1 font-bold bg-white"></select>
+                  </div>
+                  <div class="flex justify-between text-[11px]">
+                    <span class="text-slate-600">Remaining for Mode 2:</span>
+                    <strong id="pos-split-amt-2" class="mono text-emerald-900">₱0.00</strong>
+                  </div>
+                </div>
+                <div id="pos-cash-tender-box" class="hidden p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="font-bold text-emerald-900">Cash Tendered (₱)</label>
+                    <input id="pos-cash-tendered" type="number" min="0" step="0.01" oninput="updateCashChangeUI()" class="w-28 border border-emerald-300 rounded-lg px-2 py-1 mono font-extrabold bg-white text-right" />
+                  </div>
+                  <div class="flex justify-between items-center text-xs font-extrabold">
+                    <span class="text-emerald-900">Change</span>
+                    <span id="pos-cash-change" class="mono text-emerald-950">₱0.00</span>
+                  </div>
+                </div>
               </div>
-              <button onclick="completeCheckout()" class="w-full py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold shadow-sm transition">✅ Complete Checkout &amp; Print 58mm</button>
+              <button onclick="openCheckoutPreview()" class="w-full py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold shadow-sm transition">🖨️ Preview &amp; Confirm Checkout</button>
             </div>
           </div>
         </div>
@@ -339,8 +442,8 @@
           <div class="card p-4 space-y-3 text-xs">
             <h2 class="font-extrabold text-sm text-slate-900">🧾 Live Shift Reconciliation</h2>
             <div class="grid grid-cols-2 gap-2.5">
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500">Start Of Day Float</div><div id="pos-recon-sod" class="mono font-extrabold text-sm mt-0.5">₱3,000.00</div></div>
-              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-emerald-700">Cash Sales Today</div><div id="pos-recon-cash" class="mono font-extrabold text-sm text-emerald-900 mt-0.5">₱0.00</div></div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500">Opening Balance / Float</div><div id="pos-recon-sod" class="mono font-extrabold text-sm mt-0.5">₱3,000.00</div></div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-emerald-700">Cash Sales (Shift)</div><div id="pos-recon-cash" class="mono font-extrabold text-sm text-emerald-900 mt-0.5">₱0.00</div></div>
               <div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><div class="text-rose-700">Drawer Cashouts</div><div id="pos-recon-out" class="mono font-extrabold text-sm text-rose-900 mt-0.5">₱0.00</div></div>
               <div class="p-3 rounded-xl bg-sky-50 border border-sky-200"><div class="text-sky-700">Expected Ending Cash</div><div id="pos-recon-exp" class="mono font-extrabold text-sm text-sky-900 mt-0.5">₱3,000.00</div></div>
             </div>
@@ -601,6 +704,7 @@
           <div class="flex flex-wrap gap-2 items-center">
             <select id="exp-year-filter" onchange="renderFinanceViews()" class="border border-slate-300 rounded-lg px-2 py-1.5 font-semibold bg-white"></select>
             <select id="exp-month-filter" onchange="renderFinanceViews()" class="border border-slate-300 rounded-lg px-2 py-1.5 font-semibold bg-white"></select>
+            <input id="exp-date-filter" type="date" onchange="renderFinanceViews()" class="border border-slate-300 rounded-lg px-2 py-1.5 font-semibold bg-white" title="Filter by exact date" />
             <select id="exp-cat-filter" onchange="renderFinanceViews()" class="border border-slate-300 rounded-lg px-2 py-1.5 font-semibold bg-white"></select>
             <span id="exp-total-badge" class="px-3 py-1 rounded-full bg-rose-100 text-rose-900 text-xs font-extrabold mono">₱0.00</span>
           </div>
@@ -622,6 +726,7 @@
           <div class="flex flex-wrap gap-2 items-center">
             <select id="rep-year-filter" onchange="renderFinanceViews()" class="border border-slate-300 rounded-lg px-2 py-1.5 font-semibold bg-white"></select>
             <select id="rep-month-filter" onchange="renderFinanceViews()" class="border border-slate-300 rounded-lg px-2 py-1.5 font-semibold bg-white"></select>
+            <input id="rep-date-filter" type="date" onchange="renderFinanceViews()" class="border border-slate-300 rounded-lg px-2 py-1.5 font-semibold bg-white" title="Filter by exact date" />
             <select id="rep-cat-filter" onchange="renderFinanceViews()" class="border border-slate-300 rounded-lg px-2 py-1.5 font-semibold bg-white"></select>
             <button onclick="printXReport()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">📊 Print X-Report</button>
             <button onclick="printZReading()" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-bold">🧾 Print Z-Reading</button>
@@ -630,15 +735,22 @@
         <div class="card overflow-x-auto">
           <table class="w-full text-xs text-left">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
-              <tr><th class="p-3">Receipt</th><th class="p-3">Date</th><th class="p-3">Customer</th><th class="p-3">Details</th><th class="p-3">Payment</th><th class="p-3 text-right">Amount</th></tr>
+              <tr><th class="p-3">Receipt</th><th class="p-3">Date / Shift</th><th class="p-3">Customer</th><th class="p-3">Details</th><th class="p-3">Payment</th><th class="p-3 text-right">Amount</th><th class="p-3 text-right">Action</th></tr>
             </thead>
             <tbody id="ledger-tbody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
         <div class="card overflow-x-auto">
-          <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 class="font-extrabold text-sm text-slate-900">🗂️ Saved X-Report &amp; Z-Reading History</h3>
-            <span id="xz-count-badge" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">0 Saved</span>
+          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <h3 class="font-extrabold text-sm text-slate-900">🗂️ Saved X-Report &amp; Z-Reading History</h3>
+              <span id="xz-count-badge" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">0 Saved</span>
+            </div>
+            <div class="flex flex-wrap gap-2 items-center">
+              <select id="xz-year-filter" onchange="renderXZHistory()" class="border border-slate-300 rounded-lg px-2 py-1 font-semibold bg-white"></select>
+              <select id="xz-month-filter" onchange="renderXZHistory()" class="border border-slate-300 rounded-lg px-2 py-1 font-semibold bg-white"></select>
+              <input id="xz-date-filter" type="date" onchange="renderXZHistory()" class="border border-slate-300 rounded-lg px-2 py-1 font-semibold bg-white" title="Filter by exact date" />
+            </div>
           </div>
           <table class="w-full text-xs text-left">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
@@ -750,17 +862,17 @@
         <div id="set-sub-gsheet" class="card p-4 space-y-4 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h2 class="font-extrabold text-sm text-slate-900">📊 Google Sheets Database Sync (Hardcoded &amp; Real-Time)</h2>
-              <p class="text-slate-500">Linked to <strong>Leyte Lawn Tennis Club POS Database 2026</strong> (real-time pull every 15s + auto-push on save/close).</p>
+              <h2 class="font-extrabold text-sm text-slate-900">📊 Google Sheets Database Sync (SuperAdmin Only)</h2>
+              <p class="text-slate-500">Defaults to hardcoded URLs; SuperAdmin can customize URLs and sync interval.</p>
             </div>
             <span id="gsheet-sync-badge" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-bold">Live Sync Active</span>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-              <div class="font-extrabold text-slate-800">1. Hardcoded Google Sheet Target</div>
+              <div class="font-extrabold text-slate-800">1. Google Sheet Target &amp; Sync Interval</div>
               <div>
                 <label class="block font-semibold text-slate-600 mb-1">Google Sheet URL</label>
-                <input id="gsheet-url-input" type="text" readonly class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-100 mono text-[11px]" />
+                <input id="gsheet-url-input" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white mono text-[11px]" />
                 <div id="gsheet-detected-id" class="text-[11px] text-emerald-800 font-semibold mt-1"></div>
               </div>
               <div>
@@ -768,16 +880,21 @@
                 <input id="gsheet-name-input" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
               </div>
               <div>
-                <label class="block font-semibold text-slate-600 mb-1">Google Apps Script Web App URL (Hardcoded)</label>
-                <input id="gsheet-webapp-input" type="text" readonly class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-100 mono text-[11px]" />
+                <label class="block font-semibold text-slate-600 mb-1">Google Apps Script Web App URL</label>
+                <input id="gsheet-webapp-input" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white mono text-[11px]" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Auto-Sync Poll Interval (seconds)</label>
+                <input id="gsheet-poll-seconds" type="number" min="5" max="300" value="15" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white mono font-bold" />
               </div>
               <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
-                <input id="gsheet-auto-sync" type="checkbox" checked disabled class="rounded text-emerald-700" />
-                <span>Real-time auto-sync enabled (pull every 15s, push on save/close)</span>
+                <input id="gsheet-auto-sync" type="checkbox" checked class="rounded text-emerald-700" />
+                <span>Real-time auto-sync enabled</span>
               </label>
               <div class="flex flex-wrap gap-2 pt-1">
-                <button onclick="saveGoogleSheetConfig()" class="px-3.5 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold">💾 Save Label</button>
-                <button onclick="openConnectedSheet()" class="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 font-bold text-slate-700">🔗 Open Linked Google Sheet</button>
+                <button onclick="saveGoogleSheetConfig()" class="px-3.5 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold">💾 Save Config</button>
+                <button onclick="resetGoogleSheetDefaults()" class="px-3 py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold">↺ Reset Defaults</button>
+                <button onclick="openConnectedSheet()" class="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 font-bold text-slate-700">🔗 Open Sheet</button>
               </div>
             </div>
             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
@@ -808,8 +925,19 @@
               <div><label class="block font-semibold text-slate-600 mb-1">Club Name</label><input id="brand-name-input" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold" /></div>
               <div><label class="block font-semibold text-slate-600 mb-1">Subtitle / Location</label><input id="brand-subtitle-input" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
               <div><label class="block font-semibold text-slate-600 mb-1">Receipt Footer</label><input id="brand-footer-input" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Logo Photo URL (optional)</label>
+                <input id="brand-logo-url-input" type="text" placeholder="https://... or upload image below" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono text-[11px]" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Upload Logo Photo</label>
+                <input id="brand-logo-file" type="file" accept="image/*" onchange="handleLogoUpload(event)" class="w-full text-xs" />
+              </div>
               <label class="flex items-center gap-2 font-semibold cursor-pointer"><input id="brand-print-logo" type="checkbox" class="rounded" /><span>Print Club Logo on 58mm Receipts</span></label>
-              <button onclick="saveBrandingSettings()" class="px-4 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold">💾 Save Branding</button>
+              <div class="flex gap-2">
+                <button onclick="saveBrandingSettings()" class="px-4 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold">💾 Save Branding</button>
+                <button onclick="resetLogoToDefault()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">↺ Default Logo</button>
+              </div>
             </div>
             <div class="flex flex-col items-center justify-center p-6 rounded-xl bg-slate-50 border border-dashed border-slate-300 space-y-2">
               <div id="brand-preview-box" class="w-20 h-20 rounded-full bg-white border-2 border-emerald-800 flex items-center justify-center overflow-hidden shadow"></div>
@@ -1032,7 +1160,7 @@
     const HARDCODED_SHEET_URL = 'https://docs.google.com/spreadsheets/d/12iAlrJbrEfAPR8T1X8stR5Zxz1T6LXl54dNa5NdsKtw/edit?gid=1#gid=1';
     const HARDCODED_SHEET_ID = '12iAlrJbrEfAPR8T1X8stR5Zxz1T6LXl54dNa5NdsKtw';
     const HARDCODED_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycby1-O-gNzkFopJ0oLYVL3EMaeYhCSNMG0ot6DtwOhaBz1S-hC8QscLlYaoLYTXJZubCJA/exec';
-    const REALTIME_POLL_MS = 15000;
+    const DEFAULT_POLL_SECONDS = 15;
 
     const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const ROLES = ['SUPERADMIN', 'ADMIN', 'COURT MANAGER', 'CASHIER', 'VIEWER'];
@@ -1066,6 +1194,8 @@
       users: [],
       userPresence: {},
       shiftSessions: {},
+      activeShiftId: null,
+      shifts: [],
       zReadings: [],
       roleRights: JSON.parse(JSON.stringify(DEFAULT_PERMISSIONS)),
       settings: {
@@ -1147,6 +1277,7 @@
         sheetName: 'Leyte Lawn Tennis Club POS Database 2026',
         webAppUrl: HARDCODED_WEBAPP_URL,
         autoSync: true,
+        pollSeconds: DEFAULT_POLL_SECONDS,
         lastSyncAt: ''
       }
     };
@@ -1159,19 +1290,44 @@
     let memberTierFilter = 'ALL';
     let _dirty = false;
     let _autoSyncTimer = null;
+    let _pollIntervalId = null;
     let _isPulling = false;
     let _isPushing = false;
     let _lastDataHash = '';
     let _idleTimer = null;
     let _crudEntity = null;
     let _crudIndex = -1;
+    let _pendingCheckoutData = null;
+    let _endShiftXDone = false;
+    let _endShiftZDone = false;
 
-    function lockHardcodedConfig() {
+    function getSheetUrl() { return (state.googleSheets && state.googleSheets.sheetUrl) || HARDCODED_SHEET_URL; }
+    function getSheetId() {
+      const url = getSheetUrl();
+      const m = url.match(/\/d\/([a-zA-Z0-9-_]+)/);
+      return (m && m[1]) || (state.googleSheets && state.googleSheets.sheetId) || HARDCODED_SHEET_ID;
+    }
+    function getWebAppUrl() { return (state.googleSheets && state.googleSheets.webAppUrl) || HARDCODED_WEBAPP_URL; }
+    function getPollMs() {
+      const s = Number(state.googleSheets && state.googleSheets.pollSeconds) || DEFAULT_POLL_SECONDS;
+      return Math.max(5, Math.min(300, s)) * 1000;
+    }
+    function restartPollTimer() {
+      if (_pollIntervalId) clearInterval(_pollIntervalId);
+      _pollIntervalId = setInterval(() => {
+        if (document.visibilityState === 'visible' && state.googleSheets && state.googleSheets.autoSync !== false) {
+          pullFromGoogleSheets(true);
+        }
+      }, getPollMs());
+    }
+
+    function ensureGoogleSheetDefaults() {
       state.googleSheets = state.googleSheets || {};
-      state.googleSheets.sheetUrl = HARDCODED_SHEET_URL;
-      state.googleSheets.sheetId = HARDCODED_SHEET_ID;
-      state.googleSheets.webAppUrl = HARDCODED_WEBAPP_URL;
-      state.googleSheets.autoSync = true;
+      if (!state.googleSheets.sheetUrl) state.googleSheets.sheetUrl = HARDCODED_SHEET_URL;
+      if (!state.googleSheets.sheetId) state.googleSheets.sheetId = getSheetId();
+      if (!state.googleSheets.webAppUrl) state.googleSheets.webAppUrl = HARDCODED_WEBAPP_URL;
+      if (state.googleSheets.autoSync === undefined) state.googleSheets.autoSync = true;
+      if (!state.googleSheets.pollSeconds) state.googleSheets.pollSeconds = DEFAULT_POLL_SECONDS;
     }
 
     function ensureTabAndRightsIntegrity() {
@@ -1190,8 +1346,14 @@
       if (!Array.isArray(state.logs)) state.logs = [];
       if (!state.userPresence || typeof state.userPresence !== 'object') state.userPresence = {};
       if (!state.shiftSessions || typeof state.shiftSessions !== 'object') state.shiftSessions = {};
+      if (!Array.isArray(state.shifts)) state.shifts = [];
       if (!Array.isArray(state.zReadings)) state.zReadings = [];
       if (state.settings.autoLogoutMinutes === undefined) state.settings.autoLogoutMinutes = 15;
+    }
+
+    function getActiveShift() {
+      if (!state.activeShiftId) return null;
+      return (state.shifts || []).find(s => s.id === state.activeShiftId && s.status === 'OPEN') || null;
     }
 
     function loadState() {
@@ -1207,16 +1369,13 @@
           settings: { ...defaultState.settings, ...(p.settings || {}) },
           googleSheets: {
             ...defaultState.googleSheets,
-            ...(p.googleSheets || {}),
-            sheetUrl: HARDCODED_SHEET_URL,
-            sheetId: HARDCODED_SHEET_ID,
-            webAppUrl: HARDCODED_WEBAPP_URL,
-            autoSync: true
+            ...(p.googleSheets || {})
           },
           roleRights: Array.isArray(p.roleRights) && p.roleRights.length ? p.roleRights : JSON.parse(JSON.stringify(DEFAULT_PERMISSIONS)),
           logs: Array.isArray(p.logs) ? p.logs : [],
           userPresence: (p.userPresence && typeof p.userPresence === 'object') ? p.userPresence : {},
           shiftSessions: (p.shiftSessions && typeof p.shiftSessions === 'object') ? p.shiftSessions : {},
+          shifts: Array.isArray(p.shifts) ? p.shifts : [],
           zReadings: Array.isArray(p.zReadings) ? p.zReadings : []
         };
         merged.currentUser = null;
@@ -1236,10 +1395,10 @@
     }
 
     function saveState(skipAutoSync) {
-      lockHardcodedConfig();
+      ensureGoogleSheetDefaults();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
       catch { notify('Storage warning: could not save locally.', 'error'); }
-      if (!skipAutoSync) {
+      if (!skipAutoSync && state.googleSheets.autoSync !== false) {
         _dirty = true;
         setSyncStatus('Saving...');
         clearTimeout(_autoSyncTimer);
@@ -1323,21 +1482,18 @@
       return (state.zReadings || []).some(z => z.date === prevDate);
     }
 
-    function openShiftOpeningGateIfNeeded() {
-      const today = todayISO();
-      const prevDate = previousDayISO(today);
-      const sess = state.shiftSessions[today];
-      const prevDone = hasPreviousDayZReading();
-      if (sess && sess.openingBalance !== undefined && prevDone) {
-        state.settings.sodFloat = Number(sess.openingBalance) || 0;
-        refreshAll();
-        switchTab('pos');
+    function openShiftOpeningGate() {
+      const active = getActiveShift();
+      if (active) {
+        notify(`Shift ${active.id} is already open.`, 'info');
         return;
       }
+      const prevDate = previousDayISO(todayISO());
+      const prevDone = hasPreviousDayZReading();
       const prevBox = document.getElementById('shift-prev-z-box');
       document.getElementById('shift-prev-date').value = prevDate;
       document.getElementById('shift-prev-cash').value = '';
-      document.getElementById('shift-opening-balance').value = sess?.openingBalance ?? state.settings.sodFloat ?? 3000;
+      document.getElementById('shift-opening-balance').value = state.settings.sodFloat ?? 3000;
       document.getElementById('shift-gate-error').classList.add('hidden');
       if (prevDone) {
         prevBox.classList.add('hidden');
@@ -1346,6 +1502,18 @@
         document.getElementById('shift-prev-z-desc').textContent = `Previous day (${prevDate}) Z-Reading is not yet recorded.`;
       }
       document.getElementById('modal-shift-gate').classList.remove('hidden');
+    }
+
+    function openShiftOpeningGateIfNeeded() {
+      const active = getActiveShift();
+      if (active) {
+        state.settings.sodFloat = Number(active.openingBalance) || 0;
+        refreshAll();
+        switchTab('pos');
+        notify(`Continuing open shift ${active.id} (Float: ${peso(active.openingBalance)})`, 'info');
+        return;
+      }
+      openShiftOpeningGate();
     }
 
     function finishPreviousDayZReading() {
@@ -1357,7 +1525,7 @@
         err.classList.remove('hidden');
         return;
       }
-      const sales = state.transactions.filter(t => t.date === prevDate).reduce((s, t) => s + Number(t.amount || 0), 0);
+      const sales = state.transactions.filter(t => t.date === prevDate && !t.voided).reduce((s, t) => s + Number(t.amount || 0), 0);
       const exp = state.expenses.filter(e => e.date === prevDate).reduce((s, e) => s + Number(e.amount || 0), 0);
       const ref = `Z-${prevDate}`;
       const entry = {
@@ -1374,6 +1542,7 @@
       state.zReadings.unshift(entry);
       state.reportHistory.unshift({
         ref,
+        date: prevDate,
         type: 'Z-READING',
         timestamp: entry.timestamp,
         generatedBy: entry.recordedBy,
@@ -1395,26 +1564,117 @@
         err.classList.remove('hidden');
         return;
       }
-      const opening = Number(document.getElementById('shift-opening-balance').value);
-      if (Number.isNaN(opening) || opening < 0) {
-        err.textContent = 'Enter a valid opening balance.';
+      const openingRaw = document.getElementById('shift-opening-balance').value;
+      const opening = Number(openingRaw);
+      if (openingRaw === '' || Number.isNaN(opening) || opening < 0) {
+        err.textContent = 'Opening balance is required to open a shift.';
         err.classList.remove('hidden');
         return;
       }
       const today = todayISO();
+      const shiftId = `SHF-${today}-${String((state.shifts || []).length + 1).padStart(2, '0')}`;
       state.settings.sodFloat = opening;
-      state.shiftSessions[today] = {
+      const shiftObj = {
+        id: shiftId,
         date: today,
         openingBalance: opening,
         openedBy: sessionUser ? sessionUser.username : 'Unknown',
-        openedAt: new Date().toLocaleString('en-PH')
+        openedAt: new Date().toLocaleString('en-PH'),
+        closedBy: '',
+        closedAt: '',
+        endingCash: null,
+        status: 'OPEN'
       };
-      addLog('SYSTEM', 'Shift Opened', `Opening balance set to ${peso(opening)}`);
+      state.shifts = state.shifts || [];
+      state.shifts.unshift(shiftObj);
+      state.activeShiftId = shiftId;
+      state.shiftSessions[today] = { date: today, openingBalance: opening, openedBy: shiftObj.openedBy, openedAt: shiftObj.openedAt };
+      addLog('SYSTEM', 'Shift Opened', `Opened ${shiftId} with Opening Balance ${peso(opening)}`);
       saveState();
       closeModal('modal-shift-gate');
       refreshAll();
       switchTab('pos');
-      notify(`Shift opened with ${peso(opening)}.`);
+      notify(`Shift ${shiftId} opened with ${peso(opening)}.`);
+    }
+
+    function getShiftStats(shiftId) {
+      const txs = state.transactions.filter(t => t.shiftId === shiftId && !t.voided);
+      const grossSales = txs.reduce((s, t) => s + Number(t.amount || 0), 0);
+      let cashSales = 0;
+      txs.forEach(t => {
+        if (t.splitPayment && Array.isArray(t.splitPayment)) {
+          t.splitPayment.forEach(sp => { if (sp.mode === 'Cash') cashSales += Number(sp.amount || 0); });
+        } else if (t.paymentMode === 'Cash') {
+          cashSales += Number(t.amount || 0);
+        }
+      });
+      const drawerOut = state.expenses.filter(e => e.shiftId === shiftId && e.source === 'POS Register Cash Drawer').reduce((s, e) => s + Number(e.amount || 0), 0);
+      return { count: txs.length, grossSales, cashSales, drawerOut };
+    }
+
+    function openEndShiftModal() {
+      const active = getActiveShift();
+      if (!active) return notify('No open shift to end.', 'error');
+      _endShiftXDone = false;
+      _endShiftZDone = false;
+      const st = getShiftStats(active.id);
+      const expCash = Number(active.openingBalance || 0) + st.cashSales - st.drawerOut;
+      document.getElementById('end-shift-summary').innerHTML = `
+        <div class="flex justify-between"><span>Shift ID:</span><strong class="mono">${active.id}</strong></div>
+        <div class="flex justify-between"><span>Opened By:</span><strong>${active.openedBy} (${active.openedAt})</strong></div>
+        <div class="flex justify-between"><span>Opening Balance:</span><strong class="mono">${peso(active.openingBalance)}</strong></div>
+        <div class="flex justify-between"><span>Transactions:</span><strong>${st.count} (${peso(st.grossSales)})</strong></div>
+        <div class="flex justify-between"><span>Cash Sales:</span><strong class="mono text-emerald-800">${peso(st.cashSales)}</strong></div>
+        <div class="flex justify-between"><span>Drawer Cashouts:</span><strong class="mono text-rose-700">${peso(st.drawerOut)}</strong></div>
+        <div class="flex justify-between border-t border-slate-200 pt-1"><span>Expected Ending Cash:</span><strong class="mono text-sky-900">${peso(expCash)}</strong></div>
+      `;
+      document.getElementById('end-shift-actual-cash').value = expCash.toFixed(2);
+      document.getElementById('end-shift-confirm-chk').checked = false;
+      document.getElementById('end-shift-error').classList.add('hidden');
+      document.getElementById('modal-end-shift').classList.remove('hidden');
+    }
+
+    function printXReportForShift() {
+      printXReport();
+      _endShiftXDone = true;
+      notify('Shift X-Report generated.');
+    }
+    function printZReadingForShift() {
+      printZReading();
+      _endShiftZDone = true;
+      notify('Shift Z-Reading generated.');
+    }
+
+    function confirmEndShift() {
+      const err = document.getElementById('end-shift-error');
+      const active = getActiveShift();
+      if (!active) { closeModal('modal-end-shift'); return; }
+      if (!_endShiftXDone || !_endShiftZDone) {
+        err.textContent = 'Please generate both X-Report and Z-Reading before ending the shift.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (!document.getElementById('end-shift-confirm-chk').checked) {
+        err.textContent = 'Please tick the confirmation checkbox.';
+        err.classList.remove('hidden');
+        return;
+      }
+      const actualCash = Number(document.getElementById('end-shift-actual-cash').value);
+      if (Number.isNaN(actualCash) || actualCash < 0) {
+        err.textContent = 'Enter a valid actual ending cash count.';
+        err.classList.remove('hidden');
+        return;
+      }
+      active.status = 'CLOSED';
+      active.closedBy = sessionUser ? sessionUser.username : 'Unknown';
+      active.closedAt = new Date().toLocaleString('en-PH');
+      active.endingCash = actualCash;
+      state.activeShiftId = null;
+      addLog('SYSTEM', 'Shift Closed', `Closed ${active.id} (Actual Cash: ${peso(actualCash)})`);
+      saveState();
+      closeModal('modal-end-shift');
+      refreshAll();
+      notify(`Shift ${active.id} closed successfully.`);
     }
 
     function doFirstTimeSetup() {
@@ -1559,9 +1819,12 @@
       if (sub === 'match') { rebuildMatchSets(); renderMatchPlayers(); }
     }
     function switchSettingsSubtab(sub) {
+      if (sub === 'gsheet' && !isSuperAdmin()) sub = 'branding';
       ['gsheet', 'branding', 'rates', 'pkgbuilder', 'dropdowns', 'security'].forEach(k => {
-        document.getElementById('set-sub-' + k).classList.toggle('hidden', k !== sub);
-        document.getElementById('set-subbtn-' + k).classList.toggle('active', k === sub);
+        const panel = document.getElementById('set-sub-' + k);
+        const btn = document.getElementById('set-subbtn-' + k);
+        if (panel) panel.classList.toggle('hidden', k !== sub);
+        if (btn) btn.classList.toggle('active', k === sub);
       });
       if (sub === 'pkgbuilder') renderPackageBuilderSettings();
       if (sub === 'dropdowns') renderDropdownManager();
@@ -1580,13 +1843,32 @@
       document.getElementById('brand-name-input').value = b.clubName;
       document.getElementById('brand-subtitle-input').value = b.subtitle;
       document.getElementById('brand-footer-input').value = b.footerText;
+      document.getElementById('brand-logo-url-input').value = (b.logoUrl && !b.logoUrl.startsWith('data:')) ? b.logoUrl : '';
       document.getElementById('brand-print-logo').checked = b.printLogoOnReceipt !== false;
+    }
+    function handleLogoUpload(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        state.branding.logoUrl = ev.target.result;
+        addLog('SETTINGS', 'Updated Logo', `Uploaded new logo photo (${f.name})`);
+        saveState(); applyBranding(); notify('Logo photo updated.');
+      };
+      reader.readAsDataURL(f);
+      e.target.value = '';
+    }
+    function resetLogoToDefault() {
+      state.branding.logoUrl = DEFAULT_LOGO_SVG;
+      addLog('SETTINGS', 'Reset Logo', 'Reset club logo to default');
+      saveState(); applyBranding(); notify('Default logo restored.');
     }
     function saveBrandingSettings() {
       const prev = state.branding.clubName;
       state.branding.clubName = document.getElementById('brand-name-input').value.trim() || 'Leyte Lawn Tennis Club';
       state.branding.subtitle = document.getElementById('brand-subtitle-input').value.trim();
       state.branding.footerText = document.getElementById('brand-footer-input').value.trim();
+      const logoUrlInp = document.getElementById('brand-logo-url-input').value.trim();
+      if (logoUrlInp) state.branding.logoUrl = logoUrlInp;
       state.branding.printLogoOnReceipt = document.getElementById('brand-print-logo').checked;
       addLog('SETTINGS', 'Updated Branding', `Club Name: "${prev}" → "${state.branding.clubName}"`);
       saveState(); applyBranding(); notify('Branding settings saved.');
@@ -1660,6 +1942,7 @@
       const dd = state.dropdowns;
       document.getElementById('pos-game-mode').innerHTML = toOpts(dd.gameModes);
       document.getElementById('pos-payment-mode').innerHTML = toOpts(dd.paymentMethods);
+      document.getElementById('pos-split-mode-2').innerHTML = toOpts(dd.paymentMethods);
       document.getElementById('pos-cat-filter').innerHTML = `<option value="ALL">All Categories</option>` + toOpts(dd.catalogCategories);
       document.getElementById('pos-customer-select').innerHTML = `<option value="WALKIN">Walk-In Guest</option>` + state.members.map(m => `<option value="${m.id}">${m.name} (${m.tier})</option>`).join('');
       document.getElementById('match-mode').innerHTML = toOpts(dd.matchGameModes);
@@ -1674,7 +1957,7 @@
 
       const yearsOpt = `<option value="ALL">All Years</option>` + Array.from({length: 14}, (_, i) => `<option value="${2024+i}">${2024+i}</option>`).join('');
       const monthsOpt = `<option value="ALL">All Months</option>` + MONTHS.map((m, i) => `<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');
-      ['ar', 'exp', 'rep'].forEach(p => {
+      ['ar', 'exp', 'rep', 'xz'].forEach(p => {
         const yf = document.getElementById(`${p}-year-filter`);
         const mf = document.getElementById(`${p}-month-filter`);
         if (yf && !yf.innerHTML) yf.innerHTML = yearsOpt;
@@ -1767,9 +2050,14 @@
     function addPackageToCart() {
       const mode = document.getElementById('pos-game-mode').value;
       const base = Number(document.getElementById('pos-base-rate').value) || 0;
-      const guest = document.getElementById('pos-guest-fee-chk').checked ? Number(state.settings.guestFee) : 0;
-      const total = base + guest + state.inclusions.filter(i => i.enabled !== false && i.checked).reduce((s, i) => s + Number(i.rate), 0);
-      posCart.push({ name: `${mode} Package`, qty: 1, price: total });
+      const guestChk = document.getElementById('pos-guest-fee-chk').checked;
+      const guest = guestChk ? Number(state.settings.guestFee) : 0;
+      const checkedIncs = state.inclusions.filter(i => i.enabled !== false && i.checked);
+      const total = base + guest + checkedIncs.reduce((s, i) => s + Number(i.rate), 0);
+      const breakdown = [`Base Rate (${mode}): ${peso(base)}`];
+      if (guestChk) breakdown.push(`Guest Fee: ${peso(guest)}`);
+      checkedIncs.forEach(i => breakdown.push(`${i.name}: ${peso(i.rate)}`));
+      posCart.push({ name: `${mode} Package`, qty: 1, price: total, breakdown });
       renderPosCart();
     }
     function renderQuickPosGrid() {
@@ -1794,34 +2082,129 @@
       const box = document.getElementById('pos-cart-items'); let sum = 0;
       box.innerHTML = posCart.map((c, i) => {
         sum += c.qty * c.price;
-        return `<div class="py-2 flex justify-between items-center gap-2">
+        const brHtml = Array.isArray(c.breakdown) && c.breakdown.length
+          ? `<div class="mt-0.5 pl-2 border-l-2 border-emerald-200 text-[10px] text-slate-500 space-y-0.5">${c.breakdown.map(line => `<div>• ${line}</div>`).join('')}</div>`
+          : '';
+        return `<div class="py-2 flex justify-between items-start gap-2">
           <div class="min-w-0 flex-1">
-            <div class="font-bold truncate">${c.name}</div>
+            <div class="font-bold">${c.name}</div>
+            ${brHtml}
             <div class="flex items-center gap-1 mt-0.5 text-[11px] text-slate-500">
               <span>x${c.qty} @ ₱</span>
               <input type="number" min="0" value="${c.price}" onchange="posCart[${i}].price=Number(this.value)||0; renderPosCart();" class="w-16 border border-slate-200 rounded px-1 py-0.5 mono text-slate-800" />
             </div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 shrink-0">
             <span class="mono font-bold text-emerald-900">${peso(c.qty*c.price)}</span>
             <button onclick="posCart.splice(${i},1); renderPosCart();" class="text-rose-500 font-bold">✕</button>
           </div>
         </div>`;
       }).join('') || '<div class="py-6 text-center text-slate-400">Cart is empty.</div>';
       document.getElementById('pos-cart-total').textContent = peso(sum);
+      toggleSplitPaymentUI();
     }
-    function completeCheckout() {
+    function getCartTotal() {
+      return posCart.reduce((s, c) => s + c.qty * c.price, 0);
+    }
+    function toggleSplitPaymentUI() {
+      const split = document.getElementById('pos-split-toggle').checked;
+      document.getElementById('pos-split-box').classList.toggle('hidden', !split);
+      const total = getCartTotal();
+      if (split) {
+        const amt1 = Math.max(0, Math.min(total, Number(document.getElementById('pos-split-amt-1').value) || 0));
+        const amt2 = Math.max(0, total - amt1);
+        document.getElementById('pos-split-amt-2').textContent = peso(amt2);
+      }
+      updateCashChangeUI();
+    }
+    function updateCashChangeUI() {
+      const split = document.getElementById('pos-split-toggle').checked;
+      const mode1 = document.getElementById('pos-payment-mode').value;
+      const mode2 = document.getElementById('pos-split-mode-2').value;
+      const total = getCartTotal();
+      let cashDue = 0;
+      if (!split) {
+        if (mode1 === 'Cash') cashDue = total;
+      } else {
+        const amt1 = Math.max(0, Math.min(total, Number(document.getElementById('pos-split-amt-1').value) || 0));
+        const amt2 = Math.max(0, total - amt1);
+        if (mode1 === 'Cash') cashDue += amt1;
+        if (mode2 === 'Cash') cashDue += amt2;
+      }
+      const box = document.getElementById('pos-cash-tender-box');
+      box.classList.toggle('hidden', cashDue <= 0);
+      if (cashDue > 0) {
+        const tendered = Number(document.getElementById('pos-cash-tendered').value) || 0;
+        const change = Math.max(0, tendered - cashDue);
+        document.getElementById('pos-cash-change').textContent = peso(change);
+      }
+    }
+    function openCheckoutPreview() {
+      const activeShift = getActiveShift();
+      if (!activeShift) return notify('Open a shift with opening balance before making transactions.', 'error');
       if (!posCart.length) return notify('Cart is empty.', 'error');
       const sel = document.getElementById('pos-customer-select').value;
       const m = state.members.find(x => x.id === sel);
       const cust = m ? m.name : (document.getElementById('pos-walkin-name').value.trim() || 'Walk-In Guest');
-      const mode = document.getElementById('pos-payment-mode').value;
-      const total = posCart.reduce((s, c) => s + c.qty * c.price, 0);
-      const ref = 'OR-' + (state.transactions.length + 1001);
-      if (mode === 'Charge to A/R') {
-        state.pendingAR.unshift({ id: 'AR-' + (state.pendingAR.length + 101), date: todayISO(), account: cust, details: posCart.map(c => c.name).join(', '), balance: total, status: 'Unpaid' });
+      const total = getCartTotal();
+      const split = document.getElementById('pos-split-toggle').checked;
+      const mode1 = document.getElementById('pos-payment-mode').value;
+      const mode2 = document.getElementById('pos-split-mode-2').value;
+      let splitPayment = null;
+      let paymentLabel = mode1;
+      let cashDue = 0;
+      if (split) {
+        const amt1 = Math.max(0, Math.min(total, Number(document.getElementById('pos-split-amt-1').value) || 0));
+        const amt2 = Math.max(0, total - amt1);
+        splitPayment = [{ mode: mode1, amount: amt1 }, { mode: mode2, amount: amt2 }];
+        paymentLabel = `${mode1} (${peso(amt1)}) + ${mode2} (${peso(amt2)})`;
+        if (mode1 === 'Cash') cashDue += amt1;
+        if (mode2 === 'Cash') cashDue += amt2;
+      } else if (mode1 === 'Cash') {
+        cashDue = total;
       }
-      posCart.forEach(c => {
+      const tendered = cashDue > 0 ? (Number(document.getElementById('pos-cash-tendered').value) || 0) : 0;
+      if (cashDue > 0 && tendered < cashDue) {
+        return notify(`Cash tendered (${peso(tendered)}) is less than cash due (${peso(cashDue)}).`, 'error');
+      }
+      const change = cashDue > 0 ? Math.max(0, tendered - cashDue) : 0;
+      const ref = 'OR-' + (state.transactions.length + 1001);
+      _pendingCheckoutData = { ref, cust, total, mode: paymentLabel, mode1, splitPayment, cashDue, tendered, change, shiftId: activeShift.id, items: JSON.parse(JSON.stringify(posCart)) };
+      const itemsHtml = posCart.map(c => `
+        <div style="display:flex;justify-content:space-between;"><span>${c.name} x${c.qty}</span><span>${peso(c.qty * c.price)}</span></div>
+        ${Array.isArray(c.breakdown) && c.breakdown.length ? c.breakdown.map(b => `<div style="font-size:10px;padding-left:8px;color:#475569;">• ${b}</div>`).join('') : ''}
+      `).join('');
+      const cashHtml = cashDue > 0 ? `<div>Cash Tendered: ${peso(tendered)}</div><div>Change: ${peso(change)}</div>` : '';
+      document.getElementById('checkout-preview-body').innerHTML = `
+        <div style="text-align:center;font-weight:bold;">${state.branding.clubName}</div>
+        <div style="text-align:center;font-size:10px;">${state.branding.subtitle}</div>
+        <div style="border-top:1px dashed #000;margin:4px 0;"></div>
+        <div style="text-align:center;font-weight:bold;">${mode1 === 'Charge to A/R' && !split ? 'CHARGE SLIP' : 'OFFICIAL RECEIPT'}</div>
+        <div>Ref: ${ref} | Shift: ${activeShift.id}</div>
+        <div>Customer: ${cust}</div>
+        <div style="border-top:1px dashed #000;margin:4px 0;"></div>
+        ${itemsHtml}
+        <div style="border-top:1px dashed #000;margin:4px 0;"></div>
+        <div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL</span><span>${peso(total)}</span></div>
+        <div>Mode: ${paymentLabel}</div>
+        ${cashHtml}
+        <div style="text-align:center;margin-top:6px;font-size:10px;">${state.branding.footerText}</div>
+      `;
+      document.getElementById('modal-checkout-preview').classList.remove('hidden');
+    }
+    function finalizeConfirmedCheckout() {
+      const d = _pendingCheckoutData;
+      if (!d) return;
+      if (d.splitPayment) {
+        d.splitPayment.forEach(sp => {
+          if (sp.mode === 'Charge to A/R' && sp.amount > 0) {
+            state.pendingAR.unshift({ id: 'AR-' + (state.pendingAR.length + 101), date: todayISO(), account: d.cust, details: d.items.map(c => c.name).join(', '), balance: sp.amount, status: 'Unpaid' });
+          }
+        });
+      } else if (d.mode1 === 'Charge to A/R') {
+        state.pendingAR.unshift({ id: 'AR-' + (state.pendingAR.length + 101), date: todayISO(), account: d.cust, details: d.items.map(c => c.name).join(', '), balance: d.total, status: 'Unpaid' });
+      }
+      d.items.forEach(c => {
         if (c.duesMeta) {
           const dm = state.members.find(x => x.id === c.duesMeta.memberId);
           if (dm) {
@@ -1836,11 +2219,69 @@
           if (ar) { ar.balance = 0; ar.status = 'Paid'; }
         }
       });
-      state.transactions.unshift({ ref, date: todayISO(), customer: cust, details: posCart.map(c => c.name).join(', '), paymentMode: mode, amount: total });
+      state.transactions.unshift({
+        ref: d.ref,
+        date: todayISO(),
+        shiftId: d.shiftId,
+        customer: d.cust,
+        details: d.items.map(c => c.name).join(', '),
+        paymentMode: d.mode,
+        splitPayment: d.splitPayment,
+        cashTendered: d.tendered,
+        change: d.change,
+        amount: d.total,
+        voided: false,
+        voidedBy: '',
+        voidReason: ''
+      });
       saveState();
-      printThermal(mode === 'Charge to A/R' ? 'CHARGE SLIP' : 'OFFICIAL RECEIPT', ref, cust, posCart.map(c => ({ label: c.name, amount: c.qty * c.price })), total, mode);
-      posCart = []; renderPosCart(); refreshAll();
-      notify(`Transaction ${ref} completed.`);
+      closeModal('modal-checkout-preview');
+      const lines = d.items.map(c => ({ label: c.name, amount: c.qty * c.price }));
+      if (d.cashDue > 0) {
+        lines.push({ label: 'Cash Tendered', amount: d.tendered });
+        lines.push({ label: 'Change', amount: d.change });
+      }
+      printThermal(d.mode1 === 'Charge to A/R' && !d.splitPayment ? 'CHARGE SLIP' : 'OFFICIAL RECEIPT', d.ref, d.cust, lines, d.total, d.mode);
+      posCart = [];
+      document.getElementById('pos-cash-tendered').value = '';
+      document.getElementById('pos-split-toggle').checked = false;
+      document.getElementById('pos-split-amt-1').value = '';
+      _pendingCheckoutData = null;
+      renderPosCart(); refreshAll();
+      notify(`Transaction ${d.ref} completed.`);
+    }
+
+    function openVoidTxModal(idx) {
+      const t = state.transactions[idx];
+      if (!t || t.voided) return;
+      document.getElementById('void-tx-index').value = String(idx);
+      document.getElementById('void-tx-ref').textContent = t.ref;
+      document.getElementById('void-auth-user').value = '';
+      document.getElementById('void-auth-pass').value = '';
+      document.getElementById('void-reason').value = '';
+      document.getElementById('void-error').classList.add('hidden');
+      document.getElementById('modal-void-tx').classList.remove('hidden');
+    }
+    function confirmVoidTransaction() {
+      const idx = Number(document.getElementById('void-tx-index').value);
+      const u = document.getElementById('void-auth-user').value.trim();
+      const p = document.getElementById('void-auth-pass').value;
+      const reason = document.getElementById('void-reason').value.trim();
+      const err = document.getElementById('void-error');
+      if (!reason) { err.textContent = 'Enter a reason for voiding.'; err.classList.remove('hidden'); return; }
+      const authUser = (state.users || []).find(x => (x.username || '').toLowerCase() === u.toLowerCase() && getUserPass(x) === p && (x.role === 'ADMIN' || x.role === 'SUPERADMIN'));
+      if (!authUser) { err.textContent = 'Valid Admin or SuperAdmin credentials required.'; err.classList.remove('hidden'); return; }
+      const t = state.transactions[idx];
+      if (!t) return;
+      t.voided = true;
+      t.voidedBy = authUser.fullName || authUser.username;
+      t.voidReason = reason;
+      t.voidedAt = new Date().toLocaleString('en-PH');
+      addLog('SYSTEM', 'Transaction Voided', `Voided ${t.ref} (${peso(t.amount)}) — Authorized by ${t.voidedBy} (${authUser.role}). Reason: ${reason}`);
+      saveState();
+      closeModal('modal-void-tx');
+      refreshAll();
+      notify(`Transaction ${t.ref} voided by ${t.voidedBy}.`);
     }
 
     function onMatchModeChange() { document.getElementById('match-set-rate').value = document.getElementById('match-mode').value === 'Open Play' ? state.settings.openPlayRate : state.settings.regularRate; applyMatchBaseRate(); }
@@ -1866,10 +2307,12 @@
       document.getElementById('match-grand-total').textContent = peso(total);
     }
     function completeMatchCheckout() {
+      const activeShift = getActiveShift();
+      if (!activeShift) return notify('Open a shift with opening balance before making transactions.', 'error');
       const total = matchSets.reduce((s, x) => s + Number(x.rate || 0), 0) + (Number(document.getElementById('match-ballboy').value)||0) + (Number(document.getElementById('match-umpire').value)||0) + (Number(document.getElementById('match-court-fee').value)||0);
       const mode = document.getElementById('match-mode').value;
       const ref = 'MCH-' + (state.transactions.length + 1001);
-      state.transactions.unshift({ ref, date: todayISO(), customer: document.getElementById('match-format').value, details: `${mode} Match (${matchSets.length} sets)`, paymentMode: 'Cash', amount: total });
+      state.transactions.unshift({ ref, date: todayISO(), shiftId: activeShift.id, customer: document.getElementById('match-format').value, details: `${mode} Match (${matchSets.length} sets)`, paymentMode: 'Cash', amount: total, voided: false, voidedBy: '', voidReason: '' });
       saveState(); printThermal(`${mode.toUpperCase()} MATCH`, ref, document.getElementById('match-court').value, [{ label: `${matchSets.length} Sets + Fees`, amount: total }], total, 'Match Settlement'); refreshAll();
     }
 
@@ -1912,7 +2355,9 @@
     }
     function sendBookingToPos(i) {
       const b = state.bookings[i]; if (!b) return;
-      posCart.push({ name: `${b.court} (${b.date} ${b.start}-${b.end}) - ${b.mode}`, qty: 1, price: b.fee });
+      const breakdown = [`Player: ${b.player || 'Walk-In Guest'}`];
+      if (b.coach) breakdown.push(`Coach: ${b.coach}`);
+      posCart.push({ name: `${b.court} (${b.date} ${b.start}-${b.end}) - ${b.mode}`, qty: 1, price: b.fee, breakdown });
       switchTab('pos'); switchPosSubtab('register'); renderPosCart();
     }
 
@@ -2090,8 +2535,9 @@
       posCart.push({ name: `Settle ${a.id}: ${a.details}`, qty: 1, price: a.balance, arId: a.id });
       switchTab('pos'); switchPosSubtab('register'); renderPosCart();
     }
-    function matchDate(d, yr, mo) {
+    function matchDate(d, yr, mo, exactDate) {
       if (!d) return false;
+      if (exactDate && d !== exactDate) return false;
       const parts = d.split('-');
       if (yr !== 'ALL' && parts[0] !== yr) return false;
       if (mo !== 'ALL' && parts[1] !== mo) return false;
@@ -2104,7 +2550,7 @@
       const q = ((document.getElementById('ar-search-filter') || {}).value || '').toLowerCase().trim();
       return state.pendingAR.map((a, idx) => ({ a, idx })).filter(({ a }) => {
         if (st !== 'ALL' && a.status !== st) return false;
-        if (!matchDate(a.date, yr, mo)) return false;
+        if (!matchDate(a.date, yr, mo, '')) return false;
         if (q && !(a.account.toLowerCase().includes(q) || (a.details || '').toLowerCase().includes(q) || (a.id || '').toLowerCase().includes(q))) return false;
         return true;
       });
@@ -2120,28 +2566,52 @@
           <td class="p-3 text-right whitespace-nowrap space-x-1"><button onclick="openCrudModal('ar', ${idx})" class="px-2 py-1 rounded bg-sky-50 text-sky-800 font-bold">Edit</button>${a.balance>0?`<button onclick="settleARViaPos(${idx})" class="px-2 py-1 rounded bg-amber-100 text-amber-950 font-bold">To POS</button><button onclick="state.pendingAR[${idx}].balance=0; state.pendingAR[${idx}].status='Paid'; saveState(); refreshAll();" class="px-2 py-1 rounded bg-emerald-800 text-white font-bold">Paid</button>`:''}<button onclick="state.pendingAR.splice(${idx},1); saveState(); refreshAll();" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold">Del</button></td>
         </tr>`).join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-400">No A/R records match filter.</td></tr>';
 
-      const ey = (document.getElementById('exp-year-filter')||{}).value || 'ALL', em = (document.getElementById('exp-month-filter')||{}).value || 'ALL', ec = (document.getElementById('exp-cat-filter')||{}).value || 'ALL';
-      const filtExp = state.expenses.filter(e => matchDate(e.date, ey, em) && (ec === 'ALL' || e.category === ec));
+      const ey = (document.getElementById('exp-year-filter')||{}).value || 'ALL';
+      const em = (document.getElementById('exp-month-filter')||{}).value || 'ALL';
+      const ed = (document.getElementById('exp-date-filter')||{}).value || '';
+      const ec = (document.getElementById('exp-cat-filter')||{}).value || 'ALL';
+      const filtExp = state.expenses.filter(e => matchDate(e.date, ey, em, ed) && (ec === 'ALL' || e.category === ec));
       document.getElementById('exp-total-badge').textContent = peso(filtExp.reduce((s, e) => s + e.amount, 0));
       document.getElementById('expenses-tbody').innerHTML = filtExp.map(e => `<tr><td class="p-3 mono">${e.id}</td><td class="p-3">${e.date}</td><td class="p-3">${e.category}</td><td class="p-3">${e.payee} — ${e.purpose}</td><td class="p-3 text-right mono font-bold">${peso(e.amount)}</td></tr>`).join('') || '<tr><td colspan="5" class="p-6 text-center text-slate-400">No expenses logged.</td></tr>';
 
-      const ry = (document.getElementById('rep-year-filter')||{}).value || 'ALL', rm = (document.getElementById('rep-month-filter')||{}).value || 'ALL', rc = (document.getElementById('rep-cat-filter')||{}).value || 'ALL';
-      const filtTx = state.transactions.filter(t => matchDate(t.date, ry, rm) && (rc === 'ALL' || t.paymentMode === rc));
-      document.getElementById('ledger-tbody').innerHTML = filtTx.map(t => `<tr><td class="p-3 mono font-bold">${t.ref}</td><td class="p-3">${t.date}</td><td class="p-3">${t.customer}</td><td class="p-3">${t.details}</td><td class="p-3">${t.paymentMode}</td><td class="p-3 text-right mono font-bold">${peso(t.amount)}</td></tr>`).join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-400">No transactions yet.</td></tr>';
+      const ry = (document.getElementById('rep-year-filter')||{}).value || 'ALL';
+      const rm = (document.getElementById('rep-month-filter')||{}).value || 'ALL';
+      const rd = (document.getElementById('rep-date-filter')||{}).value || '';
+      const rc = (document.getElementById('rep-cat-filter')||{}).value || 'ALL';
+      const filtTx = state.transactions.map((t, idx) => ({ t, idx })).filter(({ t }) => matchDate(t.date, ry, rm, rd) && (rc === 'ALL' || (t.paymentMode || '').includes(rc)));
+      document.getElementById('ledger-tbody').innerHTML = filtTx.map(({ t, idx }) => `
+        <tr class="${t.voided ? 'bg-rose-50/70 line-through text-slate-400' : ''}">
+          <td class="p-3 mono font-bold">${t.ref}${t.voided ? `<div class="text-[10px] font-bold text-rose-700 no-underline">VOIDED by ${t.voidedBy || 'Admin'}</div>` : ''}</td>
+          <td class="p-3">${t.date}<div class="text-[10px] text-slate-400 mono">${t.shiftId || '-'}</div></td>
+          <td class="p-3">${t.customer}</td>
+          <td class="p-3">${t.details}${t.voided && t.voidReason ? `<div class="text-[10px] text-rose-600">Reason: ${t.voidReason}</div>` : ''}</td>
+          <td class="p-3">${t.paymentMode}</td>
+          <td class="p-3 text-right mono font-bold">${peso(t.amount)}</td>
+          <td class="p-3 text-right">${t.voided ? '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">VOID</span>' : `<button onclick="openVoidTxModal(${idx})" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Void</button>`}</td>
+        </tr>`).join('') || '<tr><td colspan="7" class="p-6 text-center text-slate-400">No transactions yet.</td></tr>';
 
-      const cashSales = state.transactions.filter(t => t.paymentMode === 'Cash').reduce((s, t) => s + t.amount, 0);
-      const drawerOut = state.expenses.filter(e => e.source === 'POS Register Cash Drawer').reduce((s, e) => s + e.amount, 0);
-      document.getElementById('pos-recon-sod').textContent = peso(state.settings.sodFloat);
+      const active = getActiveShift();
+      const cashSales = active ? getShiftStats(active.id).cashSales : 0;
+      const drawerOut = active ? getShiftStats(active.id).drawerOut : 0;
+      const openBal = active ? Number(active.openingBalance || 0) : Number(state.settings.sodFloat || 0);
+      document.getElementById('pos-recon-sod').textContent = peso(openBal);
       document.getElementById('pos-recon-cash').textContent = peso(cashSales);
       document.getElementById('pos-recon-out').textContent = peso(drawerOut);
-      document.getElementById('pos-recon-exp').textContent = peso(state.settings.sodFloat + cashSales - drawerOut);
+      document.getElementById('pos-recon-exp').textContent = peso(openBal + cashSales - drawerOut);
       renderXZHistory();
     }
     function renderXZHistory() {
       state.reportHistory = state.reportHistory || [];
-      document.getElementById('xz-count-badge').textContent = `${state.reportHistory.length} Saved`;
-      document.getElementById('xz-history-tbody').innerHTML = state.reportHistory.map((r, i) => `
-        <tr><td class="p-3 mono font-bold">${r.ref}</td><td class="p-3">${r.type}</td><td class="p-3">${r.timestamp}</td><td class="p-3">${r.generatedBy}</td><td class="p-3 text-right mono font-bold">${peso(r.total)}</td><td class="p-3 text-right"><button onclick="printThermal('${r.type}','${r.ref}','${r.generatedBy}',state.reportHistory[${i}].lines,${r.total},'${r.mode}')" class="px-2.5 py-1 rounded bg-slate-800 text-white font-bold">Reprint</button></td></tr>`).join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-400">No saved reports yet.</td></tr>';
+      const xy = (document.getElementById('xz-year-filter')||{}).value || 'ALL';
+      const xm = (document.getElementById('xz-month-filter')||{}).value || 'ALL';
+      const xd = (document.getElementById('xz-date-filter')||{}).value || '';
+      const filtered = state.reportHistory.map((r, i) => ({ r, i })).filter(({ r }) => {
+        const d = r.date || (r.ref && r.ref.match(/\d{4}-\d{2}-\d{2}/) ? r.ref.match(/\d{4}-\d{2}-\d{2}/)[0] : '');
+        return matchDate(d, xy, xm, xd);
+      });
+      document.getElementById('xz-count-badge').textContent = `${filtered.length} Saved`;
+      document.getElementById('xz-history-tbody').innerHTML = filtered.map(({ r, i }) => `
+        <tr><td class="p-3 mono font-bold">${r.ref}</td><td class="p-3">${r.type}</td><td class="p-3">${r.timestamp}</td><td class="p-3">${r.generatedBy}</td><td class="p-3 text-right mono font-bold">${peso(r.total)}</td><td class="p-3 text-right"><button onclick="printThermal('${r.type}','${r.ref}','${r.generatedBy}',state.reportHistory[${i}].lines,${r.total},'${r.mode}')" class="px-2.5 py-1 rounded bg-slate-800 text-white font-bold">Reprint</button></td></tr>`).join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-400">No saved reports match filter.</td></tr>';
     }
 
     // SuperAdmin password privacy & control
@@ -2149,8 +2619,8 @@
       const superCaller = isSuperAdmin();
       document.getElementById('users-tbody').innerHTML = state.users.map((u, i) => {
         const isTargetSuper = u.role === 'SUPERADMIN';
-        const canViewPass = superCaller; // Only SuperAdmin can view any password (including SuperAdmin password)
-        const canManagePass = superCaller; // Only SuperAdmin can reset/edit passwords
+        const canViewPass = superCaller;
+        const canManagePass = superCaller;
         const isShown = canViewPass && !!revealedPasswords[i];
         const p = getUserPass(u);
         return `<tr>
@@ -2192,6 +2662,17 @@
     function resetDefaultRights() { state.roleRights = JSON.parse(JSON.stringify(DEFAULT_PERMISSIONS)); addLog('SETTINGS', 'Reset Rights', 'Reset role permissions to defaults'); saveState(); renderUserRightsMatrix(); renderSidebar(); }
 
     function renderSettings() {
+      const superCaller = isSuperAdmin();
+      const gsBtn = document.getElementById('set-subbtn-gsheet');
+      const gsPanel = document.getElementById('set-sub-gsheet');
+      if (gsBtn) gsBtn.classList.toggle('hidden', !superCaller);
+      if (gsPanel && !superCaller) gsPanel.classList.add('hidden');
+      const hdrGsBtn = document.getElementById('header-gsheet-btn');
+      if (hdrGsBtn) {
+        hdrGsBtn.classList.toggle('hidden', !superCaller);
+        hdrGsBtn.classList.toggle('sm:flex', superCaller);
+      }
+
       document.getElementById('rate-training').value = state.settings.trainingRate;
       document.getElementById('rate-regular').value = state.settings.regularRate;
       document.getElementById('rate-openplay').value = state.settings.openPlayRate;
@@ -2243,6 +2724,8 @@
     function saveSod() {
       const prev = state.settings.sodFloat;
       state.settings.sodFloat = Number(document.getElementById('sod-input').value) || 0;
+      const active = getActiveShift();
+      if (active) active.openingBalance = state.settings.sodFloat;
       addLog('SETTINGS', 'Updated Float', `Start Of Day Float: ${peso(prev)} → ${peso(state.settings.sodFloat)}`);
       saveState(); closeModal('modal-sod'); refreshAll();
     }
@@ -2319,53 +2802,74 @@
       printThermal('PENDING A/R REPORT', 'AR-' + todayISO(), 'Filtered', rows.map(a => ({ label: `${a.id} ${a.account}`, amount: a.balance })), rows.reduce((s, a) => s + a.balance, 0), 'A/R Summary');
     }
     function printXReport() {
-      const t = state.transactions.reduce((s, x) => s + x.amount, 0), e = state.expenses.reduce((s, x) => s + x.amount, 0);
+      const active = getActiveShift();
+      const t = active ? getShiftStats(active.id).grossSales : state.transactions.filter(x => !x.voided).reduce((s, x) => s + x.amount, 0);
+      const e = active ? state.expenses.filter(x => x.shiftId === active.id).reduce((s, x) => s + x.amount, 0) : state.expenses.reduce((s, x) => s + x.amount, 0);
       const ref = 'X-' + todayISO() + '-' + ((state.reportHistory||[]).length + 1);
       const lines = [{ label: 'Gross Sales', amount: t }, { label: 'Expenses', amount: e }];
       const userName = sessionUser ? sessionUser.username : 'Unknown';
-      state.reportHistory.unshift({ ref, type: 'X-REPORT', timestamp: new Date().toLocaleString('en-PH'), generatedBy: userName, lines, total: t - e, mode: 'Summary' });
-      saveState(); renderXZHistory(); printThermal('X-REPORT', ref, userName, lines, t - e, 'Summary');
+      state.reportHistory.unshift({ ref, date: todayISO(), type: 'X-REPORT', timestamp: new Date().toLocaleString('en-PH'), generatedBy: userName, lines, total: t - e, mode: active ? active.id : 'Summary' });
+      saveState(); renderXZHistory(); printThermal('X-REPORT', ref, userName, lines, t - e, active ? active.id : 'Summary');
     }
     function printZReading() {
-      const t = state.transactions.reduce((s, x) => s + x.amount, 0), e = state.expenses.reduce((s, x) => s + x.amount, 0);
+      const active = getActiveShift();
+      const t = active ? getShiftStats(active.id).grossSales : state.transactions.filter(x => !x.voided).reduce((s, x) => s + x.amount, 0);
+      const e = active ? state.expenses.filter(x => x.shiftId === active.id).reduce((s, x) => s + x.amount, 0) : state.expenses.reduce((s, x) => s + x.amount, 0);
+      const openBal = active ? Number(active.openingBalance || 0) : Number(state.settings.sodFloat || 0);
       const ref = 'Z-' + todayISO() + '-' + ((state.reportHistory||[]).length + 1);
-      const lines = [{ label: 'Start Float', amount: state.settings.sodFloat }, { label: 'Gross Sales', amount: t }, { label: 'Expenses', amount: e }];
+      const lines = [{ label: 'Start Float', amount: openBal }, { label: 'Gross Sales', amount: t }, { label: 'Expenses', amount: e }];
       const userName = sessionUser ? sessionUser.username : 'Unknown';
-      state.reportHistory.unshift({ ref, type: 'Z-READING', timestamp: new Date().toLocaleString('en-PH'), generatedBy: userName, lines, total: state.settings.sodFloat + t - e, mode: 'End Of Shift' });
-      saveState(); renderXZHistory(); printThermal('Z-READING', ref, userName, lines, state.settings.sodFloat + t - e, 'End Of Shift');
+      state.reportHistory.unshift({ ref, date: todayISO(), type: 'Z-READING', timestamp: new Date().toLocaleString('en-PH'), generatedBy: userName, lines, total: openBal + t - e, mode: active ? active.id : 'End Of Shift' });
+      saveState(); renderXZHistory(); printThermal('Z-READING', ref, userName, lines, openBal + t - e, active ? active.id : 'End Of Shift');
     }
 
     function renderGoogleSheetsUI() {
-      lockHardcodedConfig();
+      ensureGoogleSheetDefaults();
       const g = state.googleSheets;
-      document.getElementById('gsheet-url-input').value = HARDCODED_SHEET_URL;
+      document.getElementById('gsheet-url-input').value = getSheetUrl();
       document.getElementById('gsheet-name-input').value = g.sheetName || 'Leyte Lawn Tennis Club POS Database 2026';
-      document.getElementById('gsheet-webapp-input').value = HARDCODED_WEBAPP_URL;
-      document.getElementById('gsheet-auto-sync').checked = true;
-      document.getElementById('gsheet-detected-id').textContent = `Spreadsheet ID: ${HARDCODED_SHEET_ID}`;
-      document.getElementById('gsheet-last-sync').textContent = g.lastSyncAt ? `Last synced: ${g.lastSyncAt}` : 'Connected and polling every 15 seconds.';
+      document.getElementById('gsheet-webapp-input').value = getWebAppUrl();
+      document.getElementById('gsheet-poll-seconds').value = g.pollSeconds || DEFAULT_POLL_SECONDS;
+      document.getElementById('gsheet-auto-sync').checked = g.autoSync !== false;
+      document.getElementById('gsheet-detected-id').textContent = `Spreadsheet ID: ${getSheetId()}`;
+      document.getElementById('gsheet-last-sync').textContent = g.lastSyncAt ? `Last synced: ${g.lastSyncAt}` : `Connected and polling every ${g.pollSeconds || DEFAULT_POLL_SECONDS} seconds.`;
     }
     function saveGoogleSheetConfig() {
+      if (!isSuperAdmin()) return notify('Only SuperAdmin can change Google Sheets settings.', 'error');
       const prev = state.googleSheets.sheetName;
+      state.googleSheets.sheetUrl = document.getElementById('gsheet-url-input').value.trim() || HARDCODED_SHEET_URL;
+      state.googleSheets.sheetId = getSheetId();
       state.googleSheets.sheetName = document.getElementById('gsheet-name-input').value.trim() || 'Leyte Lawn Tennis Club POS Database 2026';
-      lockHardcodedConfig();
-      addLog('SETTINGS', 'Updated Sheet Label', `"${prev}" → "${state.googleSheets.sheetName}"`);
-      saveState(); renderGoogleSheetsUI(); notify('Sheet label saved.');
+      state.googleSheets.webAppUrl = document.getElementById('gsheet-webapp-input').value.trim() || HARDCODED_WEBAPP_URL;
+      state.googleSheets.pollSeconds = Math.max(5, Math.min(300, Number(document.getElementById('gsheet-poll-seconds').value) || DEFAULT_POLL_SECONDS));
+      state.googleSheets.autoSync = document.getElementById('gsheet-auto-sync').checked;
+      addLog('SETTINGS', 'Updated Sheet Config', `"${prev}" → "${state.googleSheets.sheetName}" (Poll: ${state.googleSheets.pollSeconds}s)`);
+      saveState(); renderGoogleSheetsUI(); restartPollTimer(); notify('Google Sheets configuration saved.');
     }
-    function openConnectedSheet() { window.open(HARDCODED_SHEET_URL, '_blank'); }
+    function resetGoogleSheetDefaults() {
+      if (!isSuperAdmin()) return;
+      state.googleSheets.sheetUrl = HARDCODED_SHEET_URL;
+      state.googleSheets.sheetId = HARDCODED_SHEET_ID;
+      state.googleSheets.webAppUrl = HARDCODED_WEBAPP_URL;
+      state.googleSheets.pollSeconds = DEFAULT_POLL_SECONDS;
+      state.googleSheets.autoSync = true;
+      saveState(); renderGoogleSheetsUI(); restartPollTimer(); notify('Restored hardcoded Google Sheets defaults.');
+    }
+    function openConnectedSheet() { window.open(getSheetUrl(), '_blank'); }
 
     async function syncToGoogleSheets(silent = false, isClosing = false) {
-      lockHardcodedConfig();
+      ensureGoogleSheetDefaults();
       if (_isPushing) return;
       if (isClosing && !_dirty) return;
-      const payload = JSON.stringify({ action: 'sync', sheetId: HARDCODED_SHEET_ID, sheetName: state.googleSheets.sheetName || 'LLTC POS Database 2026', timestamp: new Date().toISOString(), data: state });
+      const webAppUrl = getWebAppUrl();
+      const payload = JSON.stringify({ action: 'sync', sheetId: getSheetId(), sheetName: state.googleSheets.sheetName || 'LLTC POS Database 2026', timestamp: new Date().toISOString(), data: state });
       _isPushing = true; setSyncStatus('Syncing...');
       if (isClosing && navigator.sendBeacon) {
         const blob = new Blob([payload], { type: 'text/plain;charset=utf-8' });
-        if (navigator.sendBeacon(HARDCODED_WEBAPP_URL, blob)) { _dirty = false; _isPushing = false; return; }
+        if (navigator.sendBeacon(webAppUrl, blob)) { _dirty = false; _isPushing = false; return; }
       }
       try {
-        await fetch(HARDCODED_WEBAPP_URL, { method: 'POST', mode: 'no-cors', keepalive: isClosing, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload });
+        await fetch(webAppUrl, { method: 'POST', mode: 'no-cors', keepalive: isClosing, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload });
         _dirty = false; _lastDataHash = getSnapshotHash(state);
         state.googleSheets.lastSyncAt = new Date().toLocaleString('en-PH') + (isClosing ? ' (Close Sync)' : silent ? ' (Auto Push)' : ' (Manual Push)');
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -2377,11 +2881,11 @@
     }
 
     async function pullFromGoogleSheets(silent = true) {
-      lockHardcodedConfig();
+      ensureGoogleSheetDefaults();
       if (_isPulling || _isPushing || _dirty) return;
       _isPulling = true; if (!silent) setSyncStatus('Loading Sheet...');
       try {
-        const url = `${HARDCODED_WEBAPP_URL}?action=pull&sheetId=${encodeURIComponent(HARDCODED_SHEET_ID)}&t=${Date.now()}`;
+        const url = `${getWebAppUrl()}?action=pull&sheetId=${encodeURIComponent(getSheetId())}&t=${Date.now()}`;
         const res = await fetch(url, { method: 'GET', cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const json = await res.json();
@@ -2389,7 +2893,7 @@
           const incomingHash = getSnapshotHash(json.data);
           if (incomingHash && incomingHash !== _lastDataHash) {
             state = { ...state, ...json.data, googleSheets: state.googleSheets, currentUser: null };
-            lockHardcodedConfig(); ensureTabAndRightsIntegrity(); _lastDataHash = incomingHash;
+            ensureGoogleSheetDefaults(); ensureTabAndRightsIntegrity(); _lastDataHash = incomingHash;
             state.googleSheets.lastSyncAt = new Date().toLocaleString('en-PH') + (silent ? ' (Auto Pull)' : ' (Pulled)');
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             if (sessionUser) refreshAll(); else showAuthGate();
@@ -2402,7 +2906,7 @@
     }
 
     function copyAppsScriptSnippet() {
-      const code = `const SHEET_ID = '${HARDCODED_SHEET_ID}';\nfunction doPost(e){const p=JSON.parse(e.postData.contents);const ss=SpreadsheetApp.openById(p.sheetId||SHEET_ID);const sh=ss.getSheetByName('DB_JSON')||ss.insertSheet('DB_JSON');sh.getRange(1,1).setValue(JSON.stringify(p.data));return ContentService.createTextOutput('{"ok":true}').setMimeType(ContentService.MimeType.JSON);}`;
+      const code = `const SHEET_ID = '${getSheetId()}';\nfunction doPost(e){const p=JSON.parse(e.postData.contents);const ss=SpreadsheetApp.openById(p.sheetId||SHEET_ID);const sh=ss.getSheetByName('DB_JSON')||ss.insertSheet('DB_JSON');sh.getRange(1,1).setValue(JSON.stringify(p.data));return ContentService.createTextOutput('{"ok":true}').setMimeType(ContentService.MimeType.JSON);}`;
       const ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
       notify('Apps Script (Code.gs) copied to clipboard!');
     }
@@ -2422,197 +2926,136 @@
       r.onload = ev => {
         if (f.name.toLowerCase().endsWith('.json')) {
           try {
-            state = { ...JSON.parse(JSON.stringify(defaultState)), ...JSON.parse(ev.target.result), currentUser: null };
-            lockHardcodedConfig(); ensureTabAndRightsIntegrity();
-            addLog('SETTINGS', 'Database Restored', `Restored backup from "${f.name}"`);
-            saveState(); refreshAll(); notify(`Loaded ${f.name}`);
+            const p = JSON.parse(ev.target.result);
+            state = { ...JSON.parse(JSON.stringify(defaultState)), ...p, googleSheets: state.googleSheets, currentUser: null };
+            ensureGoogleSheetDefaults(); ensureTabAndRightsIntegrity(); saveState(); refreshAll(); notify('JSON backup restored!');
           } catch { notify('Invalid JSON file.', 'error'); }
         } else {
           document.getElementById('csv-import-textarea').value = ev.target.result;
-          openImportMembersModal();
-          document.getElementById('csv-import-textarea').value = ev.target.result;
+          document.getElementById('csv-import-target').value = 'members';
+          document.getElementById('csv-import-title').textContent = 'Import CSV Data';
+          document.getElementById('modal-csv-import').classList.remove('hidden');
         }
       };
       r.readAsText(f); e.target.value = '';
     }
 
-    function openCrudModal(entity, index = -1) {
-      _crudEntity = entity; _crudIndex = index;
-      const isEdit = index >= 0;
+    function openCrudModal(entity, idx) {
+      _crudEntity = entity;
+      _crudIndex = typeof idx === 'number' ? idx : -1;
+      const isEdit = _crudIndex >= 0;
+      const f = document.getElementById('crud-modal-fields');
       const titleEl = document.getElementById('crud-modal-title');
-      const bodyEl = document.getElementById('crud-modal-fields');
-      const saveBtn = document.getElementById('crud-modal-save-btn');
-
       if (entity === 'catalog') {
-        const item = isEdit ? state.catalog[index] : {};
-        titleEl.textContent = isEdit ? `✏️ Edit Catalog Item: ${item.name}` : '➕ Add Catalog Item';
-        saveBtn.textContent = isEdit ? 'Save Changes' : '+ Add Item';
-        const catOpts = (state.dropdowns.catalogCategories || []).map(c => `<option value="${c}" ${item.category===c?'selected':''}>${c}</option>`).join('');
-        bodyEl.innerHTML = `
-          <div><label class="block font-semibold text-slate-600 mb-1">Item / Service Name *</label><input id="crud-cat-name" type="text" value="${item.name||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
-          <div><label class="block font-semibold text-slate-600 mb-1">Category</label><select id="crud-cat-category" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white">${catOpts}</select></div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div><label class="block font-semibold text-slate-600 mb-1">Member Price (₱)</label><input id="crud-cat-member" type="number" min="0" value="${item.memberPrice ?? ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono" /></div>
-            <div><label class="block font-semibold text-slate-600 mb-1">Guest Price (₱)</label><input id="crud-cat-guest" type="number" min="0" value="${item.guestPrice ?? ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono" /></div>
-          </div>
-          <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer"><input id="crud-cat-quick" type="checkbox" ${item.inQuickPos!==false?'checked':''} /><span>Show in Quick POS</span></label>`;
+        const it = isEdit ? state.catalog[_crudIndex] : {};
+        titleEl.textContent = isEdit ? '✏️ Edit Catalog Item' : '➕ Add Catalog Item';
+        f.innerHTML = `<div class="space-y-2.5"><div><label class="block font-semibold mb-1">Item Name *</label><input id="cm-name" value="${it.name || ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div><label class="block font-semibold mb-1">Category</label><select id="cm-cat" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">${toOpts(state.dropdowns.catalogCategories)}</select></div><div class="grid grid-cols-2 gap-2"><div><label class="block font-semibold mb-1">Member Price (₱)</label><input id="cm-mem" type="number" min="0" value="${it.memberPrice ?? 0}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div><div><label class="block font-semibold mb-1">Guest Price (₱)</label><input id="cm-guest" type="number" min="0" value="${it.guestPrice ?? 0}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div></div><label class="flex items-center gap-2 font-semibold"><input id="cm-pos" type="checkbox" ${it.inQuickPos !== false ? 'checked' : ''} /><span>Show in Quick POS</span></label></div>`;
+        if (it.category) document.getElementById('cm-cat').value = it.category;
       } else if (entity === 'inventory') {
-        const inv = isEdit ? state.inventory[index] : {};
-        titleEl.textContent = isEdit ? `✏️ Edit Inventory: ${inv.name}` : '➕ Add Inventory Item';
-        saveBtn.textContent = isEdit ? 'Save Changes' : '+ Add Item';
-        bodyEl.innerHTML = `
-          <div class="grid grid-cols-2 gap-2.5">
-            <div><label class="block font-semibold text-slate-600 mb-1">SKU *</label><input id="crud-inv-sku" type="text" value="${inv.sku||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono" /></div>
-            <div><label class="block font-semibold text-slate-600 mb-1">Stock Qty</label><input id="crud-inv-stock" type="number" min="0" value="${inv.stock ?? 0}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono" /></div>
-          </div>
-          <div><label class="block font-semibold text-slate-600 mb-1">Item Name *</label><input id="crud-inv-name" type="text" value="${inv.name||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
-          <div><label class="block font-semibold text-slate-600 mb-1">Unit Price (₱)</label><input id="crud-inv-price" type="number" min="0" value="${inv.price ?? 0}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono" /></div>
-          <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer"><input id="crud-inv-quick" type="checkbox" ${inv.inQuickPos?'checked':''} /><span>Pin to Quick POS</span></label>`;
+        const it = isEdit ? state.inventory[_crudIndex] : {};
+        titleEl.textContent = isEdit ? '✏️ Edit Inventory Item' : '➕ Add Inventory Item';
+        f.innerHTML = `<div class="space-y-2.5"><div class="grid grid-cols-2 gap-2"><div><label class="block font-semibold mb-1">SKU</label><input id="cm-sku" value="${it.sku || ('INV-' + String(state.inventory.length + 1).padStart(2,'0'))}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono" /></div><div><label class="block font-semibold mb-1">Stock</label><input id="cm-stock" type="number" min="0" value="${it.stock ?? 0}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div></div><div><label class="block font-semibold mb-1">Item Name *</label><input id="cm-name" value="${it.name || ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div><label class="block font-semibold mb-1">Unit Price (₱)</label><input id="cm-price" type="number" min="0" value="${it.price ?? 0}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div><label class="flex items-center gap-2 font-semibold"><input id="cm-pos" type="checkbox" ${it.inQuickPos ? 'checked' : ''} /><span>Pin to Quick POS</span></label></div>`;
       } else if (entity === 'ar') {
-        const ar = isEdit ? state.pendingAR[index] : {};
-        titleEl.textContent = isEdit ? `✏️ Edit A/R Charge (${ar.id})` : '➕ Add Pending A/R Charge';
-        saveBtn.textContent = isEdit ? 'Save Changes' : '+ Add A/R';
-        bodyEl.innerHTML = `
-          <div><label class="block font-semibold text-slate-600 mb-1">Account / Member Name *</label><input id="crud-ar-account" type="text" value="${ar.account||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
-          <div><label class="block font-semibold text-slate-600 mb-1">Charge Details *</label><input id="crud-ar-details" type="text" value="${ar.details||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div><label class="block font-semibold text-slate-600 mb-1">Balance (₱) *</label><input id="crud-ar-balance" type="number" min="0" value="${ar.balance ?? ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div>
-            <div><label class="block font-semibold text-slate-600 mb-1">Status</label><select id="crud-ar-status" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white"><option value="Unpaid" ${ar.status==='Unpaid'?'selected':''}>Unpaid</option><option value="Paid" ${ar.status==='Paid'?'selected':''}>Paid</option></select></div>
-          </div>`;
+        const it = isEdit ? state.pendingAR[_crudIndex] : {};
+        titleEl.textContent = isEdit ? '✏️ Edit A/R Charge' : '➕ Add A/R Charge';
+        f.innerHTML = `<div class="space-y-2.5"><div><label class="block font-semibold mb-1">Account / Player *</label><input id="cm-account" value="${it.account || ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div><label class="block font-semibold mb-1">Details *</label><input id="cm-details" value="${it.details || ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div class="grid grid-cols-2 gap-2"><div><label class="block font-semibold mb-1">Amount (₱)</label><input id="cm-balance" type="number" min="0" value="${it.balance ?? 0}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div><div><label class="block font-semibold mb-1">Date</label><input id="cm-date" type="date" value="${it.date || todayISO()}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div></div><div><label class="block font-semibold mb-1">Status</label><select id="cm-status" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"><option value="Unpaid">Unpaid</option><option value="Paid">Paid</option></select></div></div>`;
+        document.getElementById('cm-status').value = it.status || 'Unpaid';
       } else if (entity === 'expense') {
-        const exp = isEdit ? state.expenses[index] : {};
-        titleEl.textContent = isEdit ? `✏️ Edit Expense (${exp.id})` : '💸 Record Petty Cash / Cashout Voucher';
-        saveBtn.textContent = isEdit ? 'Save Voucher' : 'Confirm & Record Voucher';
-        const sources = ['POS Register Cash Drawer', 'Petty Cash Box', 'GCash / E-Wallet'];
-        const catOpts = (state.dropdowns.expenseCategories || []).map(c => `<option value="${c}" ${exp.category===c?'selected':''}>${c}</option>`).join('');
-        bodyEl.innerHTML = `
-          <div class="grid grid-cols-2 gap-2.5">
-            <div><label class="block font-semibold text-slate-600 mb-1">Funding Source</label><select id="crud-exp-source" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white">${sources.map(s=>`<option ${exp.source===s?'selected':''}>${s}</option>`).join('')}</select></div>
-            <div><label class="block font-semibold text-slate-600 mb-1">Category</label><select id="crud-exp-category" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white">${catOpts}</select></div>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div><label class="block font-semibold text-slate-600 mb-1">Payee</label><input id="crud-exp-payee" type="text" value="${exp.payee||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
-            <div><label class="block font-semibold text-slate-600 mb-1">Amount (₱) *</label><input id="crud-exp-amount" type="number" min="1" value="${exp.amount ?? ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div>
-          </div>
-          <div><label class="block font-semibold text-slate-600 mb-1">Purpose / Details</label><input id="crud-exp-purpose" type="text" value="${exp.purpose||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>`;
-      } else if (entity === 'booking') {
-        const bk = isEdit ? state.bookings[index] : { date: todayISO(), start: '07:00', end: '08:00', fee: 180 };
-        titleEl.textContent = isEdit ? '✏️ Edit Court Booking' : '📅 New Court Booking';
-        saveBtn.textContent = isEdit ? 'Save Booking' : '+ Save Booking';
-        const slots = getCourtSlots();
-        bodyEl.innerHTML = `
-          <div class="grid grid-cols-2 gap-2.5">
-            <div><label class="block font-semibold text-slate-600 mb-1">Court</label><select id="crud-bk-court" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white">${slots.map(s=>`<option ${bk.court===s?'selected':''}>${s}</option>`).join('')}</select></div>
-            <div><label class="block font-semibold text-slate-600 mb-1">Mode</label><select id="crud-bk-mode" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white">${(state.dropdowns.gameModes||[]).map(m=>`<option ${bk.mode===m?'selected':''}>${m}</option>`).join('')}</select></div>
-          </div>
-          <div class="grid grid-cols-3 gap-2.5">
-            <div><label class="block font-semibold text-slate-600 mb-1">Date</label><input id="crud-bk-date" type="date" value="${bk.date||todayISO()}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
-            <div><label class="block font-semibold text-slate-600 mb-1">Start</label><input id="crud-bk-start" type="time" value="${bk.start||'07:00'}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
-            <div><label class="block font-semibold text-slate-600 mb-1">End</label><input id="crud-bk-end" type="time" value="${bk.end||'08:00'}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div><label class="block font-semibold text-slate-600 mb-1">Player / Group</label><input id="crud-bk-player" type="text" value="${bk.player||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
-            <div><label class="block font-semibold text-slate-600 mb-1">Fee (₱)</label><input id="crud-bk-fee" type="number" min="0" value="${bk.fee ?? 180}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div>
-          </div>
-          <div><label class="block font-semibold text-slate-600 mb-1">Coach Assigned</label><input id="crud-bk-coach" type="text" value="${bk.coach||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>`;
+        titleEl.textContent = '➕ Add Expense / Cashout Voucher';
+        f.innerHTML = `<div class="space-y-2.5"><div class="grid grid-cols-2 gap-2"><div><label class="block font-semibold mb-1">Date</label><input id="cm-date" type="date" value="${todayISO()}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div><label class="block font-semibold mb-1">Category</label><select id="cm-cat" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">${toOpts(state.dropdowns.expenseCategories)}</select></div></div><div><label class="block font-semibold mb-1">Payee *</label><input id="cm-payee" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div><label class="block font-semibold mb-1">Purpose *</label><input id="cm-purpose" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div class="grid grid-cols-2 gap-2"><div><label class="block font-semibold mb-1">Amount (₱)</label><input id="cm-amount" type="number" min="0" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div><div><label class="block font-semibold mb-1">Source</label><select id="cm-source" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"><option value="POS Register Cash Drawer">POS Register Cash Drawer</option><option value="Club Bank / GCash">Club Bank / GCash</option></select></div></div></div>`;
       } else if (entity === 'user') {
-        const u = isEdit ? state.users[index] : {};
-        const superCaller = isSuperAdmin();
-        titleEl.textContent = isEdit ? `✏️ Edit User: ${u.username}` : '➕ Add New User Account';
-        saveBtn.textContent = isEdit ? 'Save Changes' : 'Save User';
-        bodyEl.innerHTML = `
-          <div><label class="block font-semibold text-slate-600 mb-1">Full Name *</label><input id="crud-usr-name" type="text" value="${u.fullName||''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div>
-          <div><label class="block font-semibold text-slate-600 mb-1">Username *</label><input id="crud-usr-username" type="text" value="${u.username||''}" ${isEdit && u.role==='SUPERADMIN'?'readonly':''} class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 ${isEdit && u.role==='SUPERADMIN'?'bg-slate-100':''}" /></div>
-          <div><label class="block font-semibold text-slate-600 mb-1">Password ${isEdit?'(leave blank to keep current)':'*'}</label><input id="crud-usr-pass" type="password" value="" ${isEdit && !superCaller ? 'disabled' : ''} placeholder="${isEdit && !superCaller ? 'Only SuperAdmin can edit passwords' : ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono ${isEdit && !superCaller ? 'bg-slate-100' : ''}" /></div>
-          <div><label class="block font-semibold text-slate-600 mb-1">Role</label><select id="crud-usr-role" ${isEdit && u.role==='SUPERADMIN'?'disabled':''} class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold bg-white">${ROLES.map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${r}</option>`).join('')}</select></div>`;
+        const it = isEdit ? state.users[_crudIndex] : {};
+        titleEl.textContent = isEdit ? '✏️ Edit User Account' : '➕ Add User Account';
+        const showPassField = !isEdit || isSuperAdmin();
+        f.innerHTML = `<div class="space-y-2.5"><div><label class="block font-semibold mb-1">Full Name *</label><input id="cm-fullname" value="${it.fullName || ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div class="grid grid-cols-2 gap-2"><div><label class="block font-semibold mb-1">Username *</label><input id="cm-username" value="${it.username || ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div><label class="block font-semibold mb-1">Role</label><select id="cm-role" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">${toOpts(ROLES)}</select></div></div>${showPassField ? `<div><label class="block font-semibold mb-1">Password ${isEdit ? '(leave blank to keep)' : '*'}</label><input id="cm-pass" type="password" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono" /></div>` : ''}</div>`;
+        if (it.role) document.getElementById('cm-role').value = it.role;
+      } else if (entity === 'booking') {
+        const it = isEdit ? state.bookings[_crudIndex] : {};
+        titleEl.textContent = isEdit ? '✏️ Edit Court Booking' : '➕ Add Court Booking';
+        f.innerHTML = `<div class="space-y-2.5"><div class="grid grid-cols-2 gap-2"><div><label class="block font-semibold mb-1">Court</label><select id="cm-court" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">${toOpts(getCourtSlots())}</select></div><div><label class="block font-semibold mb-1">Mode</label><select id="cm-mode" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">${toOpts(state.dropdowns.gameModes)}</select></div></div><div class="grid grid-cols-3 gap-2"><div><label class="block font-semibold mb-1">Date</label><input id="cm-date" type="date" value="${it.date || todayISO()}" class="w-full border border-slate-300 rounded-lg px-2 py-1.5" /></div><div><label class="block font-semibold mb-1">Start</label><input id="cm-start" type="time" value="${it.start || '07:00'}" class="w-full border border-slate-300 rounded-lg px-2 py-1.5" /></div><div><label class="block font-semibold mb-1">End</label><input id="cm-end" type="time" value="${it.end || '08:00'}" class="w-full border border-slate-300 rounded-lg px-2 py-1.5" /></div></div><div class="grid grid-cols-2 gap-2"><div><label class="block font-semibold mb-1">Player / Group</label><input id="cm-player" value="${it.player || ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div><div><label class="block font-semibold mb-1">Coach (Optional)</label><input id="cm-coach" value="${it.coach || ''}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" /></div></div><div><label class="block font-semibold mb-1">Fee (₱)</label><input id="cm-fee" type="number" min="0" value="${it.fee ?? 180}" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div></div>`;
+        if (it.court) document.getElementById('cm-court').value = it.court;
+        if (it.mode) document.getElementById('cm-mode').value = it.mode;
       }
       document.getElementById('modal-crud').classList.remove('hidden');
     }
 
     function submitUnifiedCrudModal() {
-      const entity = _crudEntity, idx = _crudIndex, isEdit = idx >= 0;
-      if (entity === 'catalog') {
-        const name = document.getElementById('crud-cat-name').value.trim();
-        if (!name) return notify('Item name required.', 'error');
-        const payload = { name, category: document.getElementById('crud-cat-category').value, memberPrice: Number(document.getElementById('crud-cat-member').value) || 0, guestPrice: Number(document.getElementById('crud-cat-guest').value) || 0, inQuickPos: document.getElementById('crud-cat-quick').checked };
-        if (isEdit && state.catalog[idx]) state.catalog[idx] = { ...state.catalog[idx], ...payload };
-        else state.catalog.push({ id: 'CAT-' + (state.catalog.length + 1), ...payload });
-        closeModal('modal-crud'); saveState(); refreshAll(); notify('Catalog item saved.');
-      } else if (entity === 'inventory') {
-        const sku = document.getElementById('crud-inv-sku').value.trim(), name = document.getElementById('crud-inv-name').value.trim();
-        if (!sku || !name) return notify('SKU and Name required.', 'error');
-        const payload = { sku, name, stock: Number(document.getElementById('crud-inv-stock').value) || 0, price: Number(document.getElementById('crud-inv-price').value) || 0, inQuickPos: document.getElementById('crud-inv-quick').checked };
-        if (isEdit && state.inventory[idx]) state.inventory[idx] = { ...state.inventory[idx], ...payload };
-        else state.inventory.push(payload);
-        closeModal('modal-crud'); saveState(); refreshAll(); notify('Inventory item saved.');
-      } else if (entity === 'ar') {
-        const account = document.getElementById('crud-ar-account').value.trim(), details = document.getElementById('crud-ar-details').value.trim();
-        if (!account || !details) return notify('Account and details required.', 'error');
-        const payload = { account, details, balance: Number(document.getElementById('crud-ar-balance').value) || 0, status: document.getElementById('crud-ar-status').value };
-        if (isEdit && state.pendingAR[idx]) state.pendingAR[idx] = { ...state.pendingAR[idx], ...payload };
-        else state.pendingAR.unshift({ id: 'AR-' + (state.pendingAR.length + 101), date: todayISO(), ...payload });
-        closeModal('modal-crud'); saveState(); refreshAll(); notify('A/R charge saved.');
-      } else if (entity === 'expense') {
-        const amount = Number(document.getElementById('crud-exp-amount').value) || 0;
-        if (amount <= 0) return notify('Enter a valid amount.', 'error');
-        const payload = { source: document.getElementById('crud-exp-source').value, category: document.getElementById('crud-exp-category').value, payee: document.getElementById('crud-exp-payee').value.trim() || 'Payee', purpose: document.getElementById('crud-exp-purpose').value.trim() || 'Expense', amount };
-        if (isEdit && state.expenses[idx]) state.expenses[idx] = { ...state.expenses[idx], ...payload };
-        else state.expenses.unshift({ id: 'PCV-' + (state.expenses.length + 101), date: todayISO(), ...payload });
-        closeModal('modal-crud'); saveState(); refreshAll(); notify('Cashout voucher saved.');
-      } else if (entity === 'booking') {
-        const court = document.getElementById('crud-bk-court').value, mode = document.getElementById('crud-bk-mode').value, date = document.getElementById('crud-bk-date').value || todayISO(), start = document.getElementById('crud-bk-start').value, end = document.getElementById('crud-bk-end').value;
-        const conflict = state.bookings.some((b, i) => i !== idx && b.court === court && b.date === date && start < b.end && end > b.start);
-        if (conflict) return notify(`Conflict: ${court} is already booked during ${start}–${end}.`, 'error');
-        const payload = { date, start, end, court, mode, player: document.getElementById('crud-bk-player').value.trim() || 'Walk-In Guest', coach: document.getElementById('crud-bk-coach').value.trim(), fee: Number(document.getElementById('crud-bk-fee').value) || 0, status: isEdit ? state.bookings[idx].status : 'Confirmed' };
-        if (isEdit && state.bookings[idx]) state.bookings[idx] = payload; else state.bookings.unshift(payload);
-        closeModal('modal-crud'); saveState(); renderCourts(); notify('Booking saved.');
-      } else if (entity === 'user') {
-        const fullName = document.getElementById('crud-usr-name').value.trim(), username = document.getElementById('crud-usr-username').value.trim(), pass = document.getElementById('crud-usr-pass').value, role = document.getElementById('crud-usr-role').value;
-        if (!fullName || !username) return notify('Name and Username required.', 'error');
-        if (!isEdit) {
-          if (!pass) return notify('Password required.', 'error');
-          state.users.push({ fullName, username, pass, role });
-          addLog('SETTINGS', 'User Created', `Added user "${username}" (${role})`);
+      const e = _crudEntity, isEdit = _crudIndex >= 0;
+      if (e === 'catalog') {
+        const name = document.getElementById('cm-name').value.trim(); if (!name) return notify('Name required.', 'error');
+        const obj = { id: isEdit ? state.catalog[_crudIndex].id : 'CAT-' + (state.catalog.length + 1), name, category: document.getElementById('cm-cat').value, memberPrice: Number(document.getElementById('cm-mem').value) || 0, guestPrice: Number(document.getElementById('cm-guest').value) || 0, inQuickPos: document.getElementById('cm-pos').checked };
+        if (isEdit) state.catalog[_crudIndex] = obj; else state.catalog.push(obj);
+      } else if (e === 'inventory') {
+        const name = document.getElementById('cm-name').value.trim(); if (!name) return notify('Name required.', 'error');
+        const obj = { sku: document.getElementById('cm-sku').value.trim() || 'INV-X', name, stock: Number(document.getElementById('cm-stock').value) || 0, price: Number(document.getElementById('cm-price').value) || 0, inQuickPos: document.getElementById('cm-pos').checked };
+        if (isEdit) state.inventory[_crudIndex] = obj; else state.inventory.push(obj);
+      } else if (e === 'ar') {
+        const account = document.getElementById('cm-account').value.trim(), details = document.getElementById('cm-details').value.trim(); if (!account || !details) return notify('Account and details required.', 'error');
+        const obj = { id: isEdit ? state.pendingAR[_crudIndex].id : 'AR-' + (state.pendingAR.length + 101), date: document.getElementById('cm-date').value || todayISO(), account, details, balance: Number(document.getElementById('cm-balance').value) || 0, status: document.getElementById('cm-status').value };
+        if (isEdit) state.pendingAR[_crudIndex] = obj; else state.pendingAR.unshift(obj);
+      } else if (e === 'expense') {
+        const payee = document.getElementById('cm-payee').value.trim(), purpose = document.getElementById('cm-purpose').value.trim(), amount = Number(document.getElementById('cm-amount').value) || 0;
+        if (!payee || !purpose || amount <= 0) return notify('Complete payee, purpose, and valid amount.', 'error');
+        const active = getActiveShift();
+        state.expenses.unshift({ id: 'EXP-' + (state.expenses.length + 101), date: document.getElementById('cm-date').value || todayISO(), shiftId: active ? active.id : '', category: document.getElementById('cm-cat').value, payee, purpose, amount, source: document.getElementById('cm-source').value });
+      } else if (e === 'user') {
+        const fullName = document.getElementById('cm-fullname').value.trim(), username = document.getElementById('cm-username').value.trim(), role = document.getElementById('cm-role').value;
+        const passEl = document.getElementById('cm-pass'); const newPass = passEl ? passEl.value : '';
+        if (!fullName || !username) return notify('Full Name and Username required.', 'error');
+        if (!isEdit && (!newPass || newPass.length < 4)) return notify('Password (min 4 chars) required.', 'error');
+        if (isEdit) {
+          state.users[_crudIndex].fullName = fullName; state.users[_crudIndex].username = username; state.users[_crudIndex].role = role;
+          if (newPass && isSuperAdmin()) state.users[_crudIndex].pass = newPass;
+        } else { state.users.push({ fullName, username, pass: newPass, role }); }
+      } else if (e === 'booking') {
+        const obj = { court: document.getElementById('cm-court').value, mode: document.getElementById('cm-mode').value, date: document.getElementById('cm-date').value || todayISO(), start: document.getElementById('cm-start').value, end: document.getElementById('cm-end').value, player: document.getElementById('cm-player').value.trim() || 'Walk-In Guest', coach: document.getElementById('cm-coach').value.trim(), fee: Number(document.getElementById('cm-fee').value) || 0, status: 'Confirmed' };
+        if (isEdit) state.bookings[_crudIndex] = obj; else state.bookings.unshift(obj);
+      }
+      closeModal('modal-crud'); saveState(); refreshAll(); notify('Saved successfully.');
+    }
+
+    function updateShiftButtonsUI() {
+      const active = getActiveShift();
+      const openBtn = document.getElementById('header-open-shift-btn');
+      const endBtn = document.getElementById('header-end-shift-btn');
+      const banner = document.getElementById('active-shift-banner');
+      if (openBtn) openBtn.classList.toggle('hidden', !!active);
+      if (endBtn) endBtn.classList.toggle('hidden', !active);
+      if (banner) {
+        if (active) {
+          banner.className = 'text-xs font-bold px-3 py-1.5 rounded-xl border bg-emerald-50 text-emerald-900 border-emerald-300';
+          banner.textContent = `🟢 Active Shift: ${active.id} • Opening Float: ${peso(active.openingBalance)}`;
         } else {
-          const u = state.users[idx];
-          u.fullName = fullName;
-          if (u.role !== 'SUPERADMIN') { u.username = username; u.role = role; }
-          if (pass) {
-            if (!isSuperAdmin()) return notify('Only SuperAdmin can edit passwords.', 'error');
-            u.pass = pass;
-          }
-          addLog('SETTINGS', 'User Updated', `Updated user "${u.username}"`);
+          banner.className = 'text-xs font-bold px-3 py-1.5 rounded-xl border bg-rose-50 text-rose-800 border-rose-200';
+          banner.textContent = '🔴 No Active Shift — Open a Shift to Transact';
         }
-        closeModal('modal-crud'); saveState(); renderUsersTable(); renderPresenceTable(); notify('User saved.');
       }
     }
 
     function refreshAll() {
-      ensureTabAndRightsIntegrity();
       document.getElementById('header-user-label').textContent = sessionUser ? (sessionUser.fullName || sessionUser.username) : 'Signed Out';
       document.getElementById('header-role-label').textContent = sessionUser ? sessionUser.role : 'GUEST';
       document.getElementById('header-sod-badge').textContent = peso(state.settings.sodFloat);
+      updateShiftButtonsUI();
       applyBranding(); renderSidebar(); populateDropdowns(); renderPosGameBuilder(); renderQuickPosGrid(); renderPosCart();
       renderCourts(); renderMembers(); renderCatalogAndInv(); renderOrg(); renderFinanceViews(); renderUsersTable(); renderUserRightsMatrix(); renderLogs(); renderSettings();
     }
 
+    window.addEventListener('beforeunload', () => { if (_dirty) syncToGoogleSheets(true, true); });
+    window.addEventListener('pagehide', () => { if (_dirty) syncToGoogleSheets(true, true); });
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden' && _dirty) syncToGoogleSheets(true, true);
-      else if (document.visibilityState === 'visible' && !_dirty) pullFromGoogleSheets(true);
+      else if (document.visibilityState === 'visible') pullFromGoogleSheets(true);
     });
-    window.addEventListener('pagehide', () => { if (_dirty) syncToGoogleSheets(true, true); });
-    window.addEventListener('beforeunload', () => { if (_dirty) syncToGoogleSheets(true, true); });
+    restartPollTimer();
 
-    window.addEventListener('DOMContentLoaded', () => {
-      ensureTabAndRightsIntegrity();
-      lockHardcodedConfig();
-      _lastDataHash = getSnapshotHash(state);
-      document.getElementById('bk-date').value = todayISO();
-      updateClock(); setInterval(updateClock, 1000);
-      showAuthGate();
-      pullFromGoogleSheets(true);
-      setInterval(() => { if (document.visibilityState === 'visible') pullFromGoogleSheets(true); }, REALTIME_POLL_MS);
-    });
+    document.getElementById('bk-date').value = todayISO();
+    updateClock(); setInterval(updateClock, 1000);
+    ensureGoogleSheetDefaults();
+    ensureTabAndRightsIntegrity();
+    _lastDataHash = getSnapshotHash(state);
+    showAuthGate();
+    pullFromGoogleSheets(true);
   </script>
 </body>
 </html>
