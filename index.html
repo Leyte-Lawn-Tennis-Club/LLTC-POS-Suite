@@ -778,7 +778,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h2 class="font-extrabold text-sm text-slate-900">🔐 User Accounts Management (CRUD)</h2>
-              <p class="text-slate-500">Only SuperAdmin can reset/edit passwords and only SuperAdmin can view SuperAdmin password.</p>
+              <p class="text-slate-500">SuperAdmin and Admin can reset passwords of other users. Passwords are always masked and can never be viewed.</p>
             </div>
             <span id="users-access-badge" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-bold">SUPERADMIN FULL ACCESS</span>
           </div>
@@ -1377,6 +1377,19 @@
     let _pollIntervalId = null;
     let _isPulling = false;
     let _isPushing = false;
+    let _lastPushAt = 0;
+    const PENDING_USERS_KEY = STORAGE_KEY + '_pending_users';
+    function getPendingUsers() {
+      try { const a = JSON.parse(localStorage.getItem(PENDING_USERS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; }
+    }
+    function setPendingUsers(list) { try { localStorage.setItem(PENDING_USERS_KEY, JSON.stringify(list)); } catch {} }
+    function addPendingUser(u) {
+      const list = getPendingUsers().filter(x => String(x.username || '').toLowerCase() !== String(u.username || '').toLowerCase());
+      list.push(u); setPendingUsers(list);
+    }
+    function removePendingUser(username) {
+      setPendingUsers(getPendingUsers().filter(x => String(x.username || '').toLowerCase() !== String(username || '').toLowerCase()));
+    }
     let _lastDataHash = '';
     let _idleTimer = null;
     let _crudEntity = null;
@@ -2903,22 +2916,18 @@
       const superCaller = isSuperAdmin();
       document.getElementById('users-tbody').innerHTML = state.users.map((u, i) => {
         const isTargetSuper = u.role === 'SUPERADMIN';
-        const canViewPass = superCaller;
-        const canManagePass = superCaller;
-        const isShown = canViewPass && !!revealedPasswords[i];
-        const p = getUserPass(u);
+        const canManagePass = canResetPasswordFor(i);
         return `<tr>
           <td class="p-3 font-bold">${u.fullName || u.username}</td>
           <td class="p-3 mono">${u.username}</td>
           <td class="p-3">
-            <span class="mono px-2 py-0.5 rounded bg-slate-100">${isShown ? p : '••••••'}</span>
-            ${canViewPass ? `<button onclick="revealedPasswords[${i}]=!revealedPasswords[${i}]; renderUsersTable();" class="text-xs font-bold text-emerald-800">${isShown?'Hide':'Show'}</button>` : ''}
+            <span class="mono px-2 py-0.5 rounded bg-slate-100">••••••</span>
           </td>
           <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800">${u.role}</span></td>
           <td class="p-3 text-right space-x-1 whitespace-nowrap">
             <button onclick="openCrudModal('user', ${i})" class="px-2 py-1 rounded bg-sky-50 text-sky-800 font-bold">Edit</button>
             ${canManagePass ? `<button onclick="openResetPasswordModal(${i})" class="px-2 py-1 rounded bg-amber-50 text-amber-900 font-bold">Reset Pass</button>` : ''}
-            ${!isTargetSuper ? `<button onclick="state.users.splice(${i},1); saveState(); renderUsersTable();" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold">Del</button>` : ''}
+            ${!isTargetSuper ? `<button onclick="removePendingUser(state.users[${i}].username); state.users.splice(${i},1); saveState(); renderUsersTable();" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold">Del</button>` : ''}
           </td>
         </tr>`;
       }).join('');
@@ -2951,16 +2960,23 @@
       renderUsersTable();
       notify('Your password has been updated.');
     }
+    function canResetPasswordFor(i) {
+      const t = state.users[i];
+      if (!sessionUser || !t) return false;
+      if (sessionUser.role === 'SUPERADMIN') return true;
+      if (sessionUser.role === 'ADMIN') return t.role !== 'SUPERADMIN' && (t.username || '').toLowerCase() !== (sessionUser.username || '').toLowerCase();
+      return false;
+    }
     function openResetPasswordModal(i) {
-      if (!isSuperAdmin()) return notify('Only SuperAdmin can reset passwords.', 'error');
+      if (!canResetPasswordFor(i)) return notify('Only SuperAdmin or Admin can reset passwords of other users.', 'error');
       document.getElementById('reset-pass-index').value = String(i);
       document.getElementById('reset-pass-target').textContent = state.users[i].username;
       document.getElementById('reset-pass-new').value = '';
       document.getElementById('modal-reset-pass').classList.remove('hidden');
     }
     function confirmResetPassword() {
-      if (!isSuperAdmin()) return notify('Only SuperAdmin can reset passwords.', 'error');
       const i = Number(document.getElementById('reset-pass-index').value);
+      if (!canResetPasswordFor(i)) return notify('Only SuperAdmin or Admin can reset passwords of other users.', 'error');
       const p = document.getElementById('reset-pass-new').value;
       if (!p || p.length < 4) return notify('Min 4 chars.', 'error');
       state.users[i].pass = p;
@@ -3258,7 +3274,7 @@
       }
       try {
         await fetch(webAppUrl, { method: 'POST', mode: 'no-cors', keepalive: isClosing, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload });
-        _dirty = false; _lastDataHash = getSnapshotHash(state);
+        _dirty = false; _lastPushAt = Date.now(); _lastDataHash = getSnapshotHash(state);
         state.googleSheets.lastSyncAt = new Date().toLocaleString('en-PH') + (isClosing ? ' (Close Sync)' : silent ? ' (Auto Push)' : ' (Manual Push)');
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         renderGoogleSheetsUI(); setSyncStatus('Live Synced');
@@ -3271,6 +3287,7 @@
     async function pullFromGoogleSheets(silent = true) {
       ensureGoogleSheetDefaults();
       if (_isPulling || _isPushing || _dirty) return;
+      if (silent && Date.now() - _lastPushAt < 8000) return;
       _isPulling = true; if (!silent) setSyncStatus('Loading Sheet...');
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 6000);
@@ -3290,9 +3307,25 @@
               state.branding.logoUrl = localLogo;
             }
             ensureGoogleSheetDefaults(); ensureTabAndRightsIntegrity(); _lastDataHash = incomingHash;
+            // Keep locally-added users the sheet has not confirmed yet, and push them again
+            let _restoredUsers = false;
+            const _pend = getPendingUsers();
+            if (_pend.length) {
+              state.users = Array.isArray(state.users) ? state.users : [];
+              const _incUsers = Array.isArray(json.data.users) ? json.data.users : [];
+              const _stillPending = [];
+              _pend.forEach(pu => {
+                const pn = String(pu.username || '').toLowerCase();
+                if (_incUsers.some(x => String(x.username || '').toLowerCase() === pn)) return; // confirmed by sheet
+                _stillPending.push(pu);
+                if (!state.users.some(x => String(x.username || '').toLowerCase() === pn)) { state.users.push(pu); _restoredUsers = true; }
+              });
+              setPendingUsers(_stillPending);
+            }
             state.googleSheets.lastSyncAt = new Date().toLocaleString('en-PH') + (silent ? ' (Auto Pull)' : ' (Pulled)');
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             if (sessionUser) refreshAll(); else showAuthGate();
+            if (_restoredUsers) saveState();
           }
           setSyncStatus('Live Synced'); if (!silent) notify('Data pulled from Google Sheets.');
         } else { setSyncStatus('Sheet Connected'); }
@@ -3597,6 +3630,7 @@
           if (!pass || pass.length < 4) return notify('Password must be at least 4 characters.', 'error');
           if (state.users.some(u => u.username.toLowerCase() === username.toLowerCase())) return notify('Username already exists.', 'error');
           state.users.push({ fullName, username, pass, role });
+          addPendingUser({ fullName, username, pass, role });
           addLog('SETTINGS', 'Created User', `Added "${username}" (Role: ${role})`);
         }
         notify(isEdit ? 'User updated.' : 'User account created.');
