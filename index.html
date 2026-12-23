@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Leyte Lawn Tennis Club — POS & Club Management Suite (v27)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=eKr7ppY-FevwahzRo8ARO2Qq18S4rblRank30e83R2GI_TZOPjoE0b1Y_OJLHKUH6GRvbP0mlYDCw-NvisGySam1gb-YJWkVA2U1x2Q2GThaxqKREzHKIr0Ub-dnj_lN77Y4N1nfUm5Dm2KUh5Mmf2oj2p4ByDn_7N_659oreooCewzMq6kiG1ue2VF-r0_M6k-85QVxl0wq3S57qFaf4hLSQAyxNbXJzbSw87QvdIAP9WlCXLvYm3Tp-QcskjvI9i_S5FZZF92TqBykU9SrShmCk5OAGZqUm6xuK77sFFMvAvlHkgdp3bCsaUpPwbjTc9Ug7ccfNU8Pa1e5XjGX9iltIoWr1M_uH-kevNa1vCo" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pBMU9UY3dPR0k1TlRreU1tWTNaRGN3TURBd05qWXpORFJpWVRrd1ptSTNOREF4WVdaaFpUY3lOekF3TVRBek5USVNDeElIRVAzNjM5alJBaGdCJmZpbGVuYW1lPWxleXRlLWxhd24tdGVubmlzLWNsdWItcG9zLXYyNy11cGRhdGVkLXY0Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><script src="https://cdn.tailwindcss.com"></script>
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
@@ -256,6 +256,45 @@ body.kiosk-fullscreen {
 }
 body.kiosk-fullscreen header { padding-top: 8px; padding-bottom: 8px; }
 body.kiosk-fullscreen main { height: calc(100vh - 64px); overflow-y: auto; }
+
+/* === FLUID DYNAMIC SCALING (Mobile, Tablet & Full Screen) === */
+:root {
+  --ui-font-base: clamp(12px, 1.05vw, 15px);
+  --ui-font-sm: clamp(10.5px, 0.9vw, 13px);
+  --btn-height: clamp(38px, 5.2dvh, 50px);
+  --pad-btn-y: clamp(5px, 0.8dvh, 10px);
+  --pad-btn-x: clamp(8px, 1.1vw, 16px);
+  --gap-ui: clamp(6px, 0.9vw, 14px);
+}
+html, body {
+  font-size: var(--ui-font-base);
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+body.touch-friendly button,
+body.touch-friendly select,
+body.touch-friendly input[type="text"],
+body.touch-friendly input[type="number"],
+body.touch-friendly input[type="date"],
+body.touch-friendly input[type="password"] {
+  min-height: var(--btn-height);
+  font-size: var(--ui-font-base) !important;
+  padding: var(--pad-btn-y) var(--pad-btn-x);
+  touch-action: manipulation;
+}
+@media (max-width: 640px) {
+  .card { padding: 0.75rem !important; border-radius: 0.9rem !important; }
+  header { padding: 6px 10px !important; }
+}
+body.kiosk-fullscreen {
+  height: 100dvh;
+  overflow: hidden;
+}
+body.kiosk-fullscreen main {
+  height: calc(100dvh - 58px);
+  overflow-y: auto;
+  padding: var(--gap-ui) !important;
+}
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col touch-friendly">
@@ -678,31 +717,76 @@ body.kiosk-fullscreen main { height: calc(100vh - 64px); overflow-y: auto; }
           </div>
         </div>
 
-        <div id="pos-sub-match" class="hidden card p-4 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div id="pos-sub-match" class="hidden card p-3 sm:p-4 space-y-3 sm:space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
             <div>
-              <h2 class="font-extrabold text-sm text-slate-900">🎾 Per-Game Match Checkout</h2>
-              <p class="text-xs text-slate-500">Calculate multi-set matches with officiating and court fees.</p>
+              <h2 class="font-extrabold text-sm sm:text-base text-slate-900">🎾 Per-Game Match Checkout</h2>
+              <p class="text-[11px] sm:text-xs text-slate-500">Calculate multi-set matches, team assignments, inclusions, and per-player POS checkout.</p>
             </div>
+            <button type="button" onclick="switchTab('settings'); switchSettingsSubtab('matchinc');"
+              class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-900 border border-emerald-200">
+              ⚙️ Match Inclusions Settings
+            </button>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
             <div><label class="block font-semibold text-slate-600 mb-1">Match Mode</label><select id="match-mode" onchange="onMatchModeChange()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white"></select></div>
             <div><label class="block font-semibold text-slate-600 mb-1">Format</label><select id="match-format" onchange="renderMatchPlayers()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white"></select></div>
             <div><label class="block font-semibold text-slate-600 mb-1">Court Used</label><select id="match-court" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white"></select></div>
             <div><label class="block font-semibold text-slate-600 mb-1">Outcome</label><select id="match-outcome" onchange="recalcMatch()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white"></select></div>
             <div><label class="block font-semibold text-slate-600 mb-1">Base Rate / Set (₱)</label><input id="match-set-rate" type="number" min="0" value="150" oninput="applyMatchBaseRate()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 mono font-bold" /></div>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-            <div><label class="block font-semibold text-slate-600 mb-1">Ball Boy Fee (₱)</label><input id="match-ballboy" type="number" min="0" value="100" oninput="recalcMatch()" class="w-full border border-slate-300 rounded-lg px-2 py-1 mono" /></div>
-            <div><label class="block font-semibold text-slate-600 mb-1">Umpire Fee (₱)</label><input id="match-umpire" type="number" min="0" value="150" oninput="recalcMatch()" class="w-full border border-slate-300 rounded-lg px-2 py-1 mono" /></div>
-            <div><label class="block font-semibold text-slate-600 mb-1">Court Fee (₱)</label><input id="match-court-fee" type="number" min="0" value="200" oninput="recalcMatch()" class="w-full border border-slate-300 rounded-lg px-2 py-1 mono" /></div>
-            <div><label class="block font-semibold text-slate-600 mb-1">Sets Count</label><input id="match-sets-count" type="number" min="1" max="9" value="3" onchange="rebuildMatchSets()" class="w-full border border-slate-300 rounded-lg px-2 py-1 mono font-bold" /></div>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div><label class="block font-semibold text-slate-600 mb-1">Ball Boy Fee (₱)</label><input id="match-ballboy" type="number" min="0" value="100" oninput="recalcMatch()" class="w-full border border-slate-300 rounded-lg px-2 py-1 mono bg-white" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Umpire Fee (₱)</label><input id="match-umpire" type="number" min="0" value="150" oninput="recalcMatch()" class="w-full border border-slate-300 rounded-lg px-2 py-1 mono bg-white" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Court Fee (₱)</label><input id="match-court-fee" type="number" min="0" value="200" oninput="recalcMatch()" class="w-full border border-slate-300 rounded-lg px-2 py-1 mono bg-white" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Court Lights (₱)</label><input id="match-lights-fee" type="number" min="0" value="150" oninput="recalcMatch()" class="w-full border border-slate-300 rounded-lg px-2 py-1 mono bg-white" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Tennis Balls (₱)</label><input id="match-balls-fee" type="number" min="0" value="200" oninput="recalcMatch()" class="w-full border border-slate-300 rounded-lg px-2 py-1 mono bg-white" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Sets Count</label><input id="match-sets-count" type="number" min="1" max="9" value="3" onchange="rebuildMatchSets()" class="w-full border border-slate-300 rounded-lg px-2 py-1 mono font-bold bg-white" /></div>
+            <div id="match-inclusions-list" class="contents"></div>
           </div>
           <div id="match-sets-box" class="space-y-2"></div>
+          <datalist id="match-members-datalist"></datalist>
           <div id="match-players-box" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
-            <div class="text-base font-extrabold">Match Grand Total: <span id="match-grand-total" class="mono text-emerald-900">₱0.00</span></div>
-            <button onclick="completeMatchCheckout()" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">✅ Finalize Match &amp; Print 58mm</button>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+            <div>
+              <div class="text-base font-extrabold">Match Grand Total: <span id="match-grand-total" class="mono text-emerald-900">₱0.00</span></div>
+              <div id="match-guest-summary" class="text-[11px] text-slate-500 font-semibold"></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-xs font-bold text-amber-950 cursor-pointer">
+                <input id="match-include-guest-fee" type="checkbox" checked onchange="recalcMatch()" class="rounded text-emerald-700" />
+                <span>+₱100 Guest Fee (Non-Members)</span>
+              </label>
+              <button type="button" onclick="addMatchPerPlayerToPos()"
+                class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-extrabold shadow-sm transition">
+                ⚡ Add Per Player to POS Checkout
+              </button>
+              <button type="button" onclick="completeMatchCheckout()"
+                class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
+                ✅ Finalize Match &amp; Print 58mm
+              </button>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-200 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-extrabold text-sm text-slate-900">📜 Per-Game Match Records</h3>
+              <span id="match-records-count" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">0 Saved</span>
+            </div>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                  <tr>
+                    <th class="p-2.5">Date / Ref</th>
+                    <th class="p-2.5">Mode / Court</th>
+                    <th class="p-2.5">Players (Team A vs Team B)</th>
+                    <th class="p-2.5">Scores &amp; Winner</th>
+                    <th class="p-2.5 text-right">Total</th>
+                    <th class="p-2.5 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="match-records-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
           </div>
         </div>
 
@@ -1133,6 +1217,7 @@ body.kiosk-fullscreen main { height: calc(100vh - 64px); overflow-y: auto; }
           <button id="set-subbtn-branding" onclick="switchSettingsSubtab('branding')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-transparent text-slate-600 hover:bg-slate-100">🎨 Branding &amp; Logo</button>
           <button id="set-subbtn-rates" onclick="switchSettingsSubtab('rates')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-transparent text-slate-600 hover:bg-slate-100">💰 Court &amp; Club Rates</button>
           <button id="set-subbtn-pkgbuilder" onclick="switchSettingsSubtab('pkgbuilder')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-transparent text-slate-600 hover:bg-slate-100">⚡ Package Builder</button>
+          <button id="set-subbtn-matchinc" onclick="switchSettingsSubtab('matchinc')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-transparent text-slate-600 hover:bg-slate-100">🎾 Match Inclusions</button>
           <button id="set-subbtn-dropdowns" onclick="switchSettingsSubtab('dropdowns')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-transparent text-slate-600 hover:bg-slate-100">📋 Dropdowns</button>
           <button id="set-subbtn-security" onclick="switchSettingsSubtab('security')" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-transparent text-slate-600 hover:bg-slate-100">🔒 Security &amp; Auto-Logout</button>
         </div>
@@ -1232,6 +1317,8 @@ body.kiosk-fullscreen main { height: calc(100vh - 64px); overflow-y: auto; }
             <div><label class="block font-semibold text-slate-600 mb-1">Regular (₱)</label><input id="rate-regular" type="number" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 mono font-bold" /></div>
             <div><label class="block font-semibold text-slate-600 mb-1">Open Play (₱)</label><input id="rate-openplay" type="number" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 mono font-bold" /></div>
             <div><label class="block font-semibold text-slate-600 mb-1">Guest Fee (₱)</label><input id="rate-guest" type="number" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 mono font-bold" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Court Lights (₱)</label><input id="rate-lights" type="number" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 mono font-bold" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Tennis Balls (₱)</label><input id="rate-balls" type="number" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 mono font-bold" /></div>
             <div><label class="block font-semibold text-slate-600 mb-1">Monthly Dues (₱)</label><input id="rate-dues" type="number" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 mono font-bold" /></div>
           </div>
           <div id="settings-courts-list" class="space-y-2 pt-2 border-t border-slate-100"></div>
@@ -1257,6 +1344,26 @@ body.kiosk-fullscreen main { height: calc(100vh - 64px); overflow-y: auto; }
               </div>
             </div>
             <div id="settings-pkg-inclusions" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Match Inclusions Settings Panel -->
+        <div id="set-sub-matchinc" class="hidden card p-4 space-y-4 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="font-extrabold text-sm text-slate-900">🎾 Per-Game Match Checkout Inclusions &amp; Split Rules</h2>
+              <p class="text-slate-500">Customize Court Lights rate, inclusion checkboxes, and how each fee is divided among winners and losers.</p>
+            </div>
+            <button onclick="addMatchInclusionCheckbox()" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold">+ Add Inclusion</button>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2">
+            <div class="font-extrabold text-emerald-950">1. Core Match Fees — Default Split Rules</div>
+            <p class="text-[11px] text-emerald-800">If a match ends in a <strong>Tie</strong>, fees set to Losers Pay or Winners Pay are divided equally among all players.</p>
+            <div id="settings-match-core-splits" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+          </div>
+          <div class="space-y-2">
+            <div class="font-extrabold text-slate-800">2. Custom Inclusion Checkboxes &amp; Split Rules</div>
+            <div id="settings-match-inclusions" class="space-y-2"></div>
           </div>
         </div>
 
@@ -1531,6 +1638,8 @@ body.kiosk-fullscreen main { height: calc(100vh - 64px); overflow-y: auto; }
         regularRate: 200,
         openPlayRate: 150,
         guestFee: 100,
+        courtLightsRate: 150,
+        tennisBallsRate: 200,
         monthlyDues: 500,
         sodFloat: 3000,
         autoLogoutMinutes: 15
@@ -1556,7 +1665,7 @@ body.kiosk-fullscreen main { height: calc(100vh - 64px); overflow-y: auto; }
       dropdowns: {
         matchGameModes: ['Regular Game', 'Open Play'],
         matchFormats: ['Doubles', 'Singles'],
-        matchOutcomes: ['Side A Wins', 'Side B Wins', 'Tie'],
+        matchOutcomes: ['Team A Wins', 'Team B Wins', 'Tie'],
         gameModes: ['Training', 'Regular Game', 'Open Play'],
         paymentMethods: ['Cash', 'GCash', 'Card', 'Charge to A/R', 'Prepaid Credit'],
         memberTiers: ['ACTIVE', 'INACTIVE', 'DELINQUENT'],
@@ -1589,6 +1698,18 @@ body.kiosk-fullscreen main { height: calc(100vh - 64px); overflow-y: auto; }
           { name: 'Court Lights', rate: 150, checked: false, enabled: true }
         ]
       },
+      matchCoreSplitRules: {
+        sets: 'EQUAL',
+        ballBoy: 'LOSERS',
+        umpire: 'LOSERS',
+        courtFee: 'EQUAL',
+        courtLights: 'EQUAL',
+        tennisBalls: 'EQUAL'
+      },
+      matchRecords: [],
+      matchInclusions: [
+        { name: 'Tennis Balls', rate: 150, checked: false, enabled: true, splitRule: 'EQUAL' }
+      ],
       members: [
         { id: 'LLTC-001', name: 'Atty. Carlos Romualdez', tier: 'ACTIVE', phone: '0917-555-0101', email: 'carlos@taclobanlaw.ph', birthday: '1980-05-12', gender: 'Male', address: 'Tacloban City', dues: { '2026': { Jan: 'PAID', Feb: 'PAID', Mar: 'DUE' } } },
         { id: 'LLTC-002', name: 'Dr. Sofia Mendoza', tier: 'ACTIVE', phone: '0918-444-2211', email: 'sofia@leytehealth.ph', birthday: '1988-09-23', gender: 'Female', address: 'Marasbaras, Tacloban', dues: { '2026': { Jan: 'PAID', Feb: 'DUE' } } },
@@ -1731,8 +1852,14 @@ body.kiosk-fullscreen main { height: calc(100vh - 64px); overflow-y: auto; }
           userPresence: (p.userPresence && typeof p.userPresence === 'object') ? p.userPresence : {},
           shiftSessions: (p.shiftSessions && typeof p.shiftSessions === 'object') ? p.shiftSessions : {},
           shifts: Array.isArray(p.shifts) ? p.shifts : [],
-          zReadings: Array.isArray(p.zReadings) ? p.zReadings : []
+          zReadings: Array.isArray(p.zReadings) ? p.zReadings : [],
+          matchRecords: Array.isArray(p.matchRecords) ? p.matchRecords : []
         };
+        if (merged.dropdowns && Array.isArray(merged.dropdowns.matchOutcomes)) {
+          merged.dropdowns.matchOutcomes = merged.dropdowns.matchOutcomes.map(v =>
+            String(v).replace(/\bSide A\b/g, 'Team A').replace(/\bSide B\b/g, 'Team B')
+          );
+        }
         merged.currentUser = null;
         return merged;
       } catch {
@@ -2177,7 +2304,7 @@ body.kiosk-fullscreen main { height: calc(100vh - 64px); overflow-y: auto; }
         const btn = document.getElementById('pos-subbtn-' + k);
         if (btn) btn.classList.toggle('hidden', !hasRight('sub_pos_' + k));
       });
-      const setSubs = ['gsheet', 'branding', 'rates', 'pkgbuilder', 'dropdowns', 'security'];
+      const setSubs = ['gsheet', 'branding', 'rates', 'pkgbuilder', 'matchinc', 'dropdowns', 'security'];
       setSubs.forEach(k => {
         const btn = document.getElementById('set-subbtn-' + k);
         const allowed = k === 'gsheet' ? (isSuperAdmin() && hasRight('sub_set_gsheet')) : hasRight('sub_set_' + k);
@@ -2198,7 +2325,7 @@ body.kiosk-fullscreen main { height: calc(100vh - 64px); overflow-y: auto; }
       if (sub === 'match') { rebuildMatchSets(); renderMatchPlayers(); }
     }
     function switchSettingsSubtab(sub) {
-      const setSubs = ['gsheet', 'branding', 'rates', 'pkgbuilder', 'dropdowns', 'security'];
+      const setSubs = ['gsheet', 'branding', 'rates', 'pkgbuilder', 'matchinc', 'dropdowns', 'security'];
       const isAllowed = k => k === 'gsheet' ? (isSuperAdmin() && hasRight('sub_set_gsheet')) : hasRight('sub_set_' + k);
       if (!isAllowed(sub)) {
         const fallback = setSubs.find(k => isAllowed(k));
@@ -2212,6 +2339,7 @@ body.kiosk-fullscreen main { height: calc(100vh - 64px); overflow-y: auto; }
         if (btn) btn.classList.toggle('active', k === sub);
       });
       if (sub === 'pkgbuilder') renderPackageBuilderSettings();
+      if (sub === 'matchinc') renderMatchInclusionsSettings();
       if (sub === 'dropdowns') renderDropdownManager();
     }
 
@@ -2358,6 +2486,9 @@ body.kiosk-fullscreen main { height: calc(100vh - 64px); overflow-y: auto; }
       document.getElementById('match-mode').innerHTML = toOpts(dd.matchGameModes);
       document.getElementById('match-format').innerHTML = toOpts(dd.matchFormats);
       document.getElementById('match-court').innerHTML = toOpts(getCourtSlots());
+      if (Array.isArray(dd.matchOutcomes)) {
+        dd.matchOutcomes = dd.matchOutcomes.map(v => String(v).replace(/\bSide A\b/g, 'Team A').replace(/\bSide B\b/g, 'Team B'));
+      }
       document.getElementById('match-outcome').innerHTML = toOpts(dd.matchOutcomes);
       document.getElementById('bk-court').innerHTML = toOpts(getCourtSlots());
       document.getElementById('bk-mode').innerHTML = toOpts(dd.gameModes);
@@ -2860,32 +2991,379 @@ body.kiosk-fullscreen main { height: calc(100vh - 64px); overflow-y: auto; }
       renderMatchSets();
     }
     function applyMatchBaseRate() { const r = Number(document.getElementById('match-set-rate').value) || 0; matchSets.forEach(s => s.rate = r); renderMatchSets(); }
+    function ensureMatchCoreSplits() {
+      if (!state.matchCoreSplitRules || typeof state.matchCoreSplitRules !== 'object') {
+        state.matchCoreSplitRules = {
+          sets: 'EQUAL',
+          ballBoy: 'LOSERS',
+          umpire: 'LOSERS',
+          courtFee: 'EQUAL',
+          courtLights: 'EQUAL',
+          tennisBalls: 'EQUAL'
+        };
+      }
+      if (!state.matchCoreSplitRules.tennisBalls) state.matchCoreSplitRules.tennisBalls = 'EQUAL';
+      return state.matchCoreSplitRules;
+    }
+    function ensureMatchInclusions() {
+      if (!Array.isArray(state.matchInclusions)) {
+        state.matchInclusions = [
+          { name: 'Tennis Balls', rate: 150, checked: false, enabled: true, splitRule: 'EQUAL' }
+        ];
+      }
+      state.matchInclusions.forEach(inc => {
+        if (!inc.splitRule) inc.splitRule = 'EQUAL';
+      });
+      return state.matchInclusions;
+    }
+    function splitRuleLabel(rule) {
+      if (rule === 'LOSERS') return 'Losers Pay';
+      if (rule === 'WINNERS') return 'Winners Pay';
+      return 'Equal Split (All)';
+    }
+    function renderSplitSelectOptions(selected) {
+      const val = selected || 'EQUAL';
+      return `<option value="EQUAL" ${val === 'EQUAL' ? 'selected' : ''}>Divide Equally (All Players)</option>
+              <option value="LOSERS" ${val === 'LOSERS' ? 'selected' : ''}>Losers Pay (Split Among Losers)</option>
+              <option value="WINNERS" ${val === 'WINNERS' ? 'selected' : ''}>Winners Pay (Split Among Winners)</option>`;
+    }
+    function renderMatchInclusionsSettings() {
+      const coreEl = document.getElementById('settings-match-core-splits');
+      if (coreEl) {
+        const rules = ensureMatchCoreSplits();
+        const coreItems = [
+          { key: 'sets', label: 'Sets / Game Rate' },
+          { key: 'ballBoy', label: 'Ball Boy Fee' },
+          { key: 'umpire', label: 'Umpire Fee' },
+          { key: 'courtFee', label: 'Court Fee' },
+          { key: 'courtLights', label: 'Court Lights Fee' },
+          { key: 'tennisBalls', label: 'Tennis Balls Fee' }
+        ];
+        coreEl.innerHTML = coreItems.map(item => `
+          <div class="p-2.5 rounded-xl bg-white border border-emerald-200 space-y-1">
+            <label class="block font-bold text-slate-800">${item.label}</label>
+            ${item.key === 'courtLights' ? `<div class="flex items-center gap-1.5 mb-1"><span class="text-[10px] font-semibold text-slate-500">Default Rate (₱):</span><input type="number" min="0" value="${state.settings.courtLightsRate ?? 150}" onchange="state.settings.courtLightsRate=Number(this.value)||0; if(document.getElementById('match-lights-fee')) document.getElementById('match-lights-fee').value=state.settings.courtLightsRate; saveState(); recalcMatch();" class="w-20 border border-slate-300 rounded px-1.5 py-0.5 mono font-bold bg-slate-50" /></div>` : ''}
+            ${item.key === 'tennisBalls' ? `<div class="flex items-center gap-1.5 mb-1"><span class="text-[10px] font-semibold text-slate-500">Default Rate (₱):</span><input type="number" min="0" value="${state.settings.tennisBallsRate ?? 200}" onchange="state.settings.tennisBallsRate=Number(this.value)||0; if(document.getElementById('match-balls-fee')) document.getElementById('match-balls-fee').value=state.settings.tennisBallsRate; saveState(); recalcMatch();" class="w-20 border border-slate-300 rounded px-1.5 py-0.5 mono font-bold bg-slate-50" /></div>` : ''}
+            <select onchange="ensureMatchCoreSplits()['${item.key}']=this.value; addLog('SETTINGS','Updated Match Split Rule','${item.label}: '+splitRuleLabel(this.value)); saveState(); recalcMatch();" class="w-full border border-slate-300 rounded-lg px-2 py-1 font-semibold bg-white">
+              ${renderSplitSelectOptions(rules[item.key])}
+            </select>
+          </div>
+        `).join('');
+      }
+      const el = document.getElementById('settings-match-inclusions');
+      if (!el) return;
+      const list = ensureMatchInclusions();
+      el.innerHTML = list.map((inc, i) => `
+        <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <label class="flex items-center gap-1.5 font-bold text-slate-700 cursor-pointer">
+            <input type="checkbox" ${inc.enabled !== false ? 'checked' : ''} onchange="state.matchInclusions[${i}].enabled=this.checked; saveState(); renderMatchInclusionsPOS();" />
+            <span>Show</span>
+          </label>
+          <input type="text" value="${inc.name}" onchange="state.matchInclusions[${i}].name=this.value.trim()||state.matchInclusions[${i}].name; saveState(); renderMatchInclusionsPOS();" class="flex-1 min-w-[130px] border border-slate-300 rounded-lg px-2 py-1 font-semibold bg-white" />
+          <input type="number" min="0" value="${inc.rate}" onchange="state.matchInclusions[${i}].rate=Number(this.value)||0; saveState(); renderMatchInclusionsPOS();" class="w-20 border border-slate-300 rounded-lg px-2 py-1 mono font-bold bg-white" />
+          <select onchange="state.matchInclusions[${i}].splitRule=this.value; saveState(); renderMatchInclusionsPOS(); recalcMatch();" class="border border-slate-300 rounded-lg px-2 py-1 font-semibold bg-white">
+            ${renderSplitSelectOptions(inc.splitRule)}
+          </select>
+          <button onclick="state.matchInclusions.splice(${i},1); saveState(); renderMatchInclusionsSettings(); renderMatchInclusionsPOS(); recalcMatch();" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold">Del</button>
+        </div>`).join('') || '<div class="text-xs text-slate-400 p-2">No custom match inclusions configured yet.</div>';
+    }
+    function addMatchInclusionCheckbox() {
+      ensureMatchInclusions().push({ name: 'New Inclusion', rate: 100, checked: false, enabled: true, splitRule: 'EQUAL' });
+      addLog('SETTINGS', 'Added Match Inclusion', 'Added New Inclusion to Per-Game Match Checkout');
+      saveState();
+      renderMatchInclusionsSettings();
+      renderMatchInclusionsPOS();
+    }
+    function renderMatchInclusionsPOS() {
+      const box = document.getElementById('match-inclusions-list');
+      if (!box) return;
+      const list = ensureMatchInclusions();
+      box.innerHTML = list.map((inc, i) => {
+        if (inc.enabled === false) return '';
+        const ruleBadge = inc.splitRule === 'LOSERS' ? 'bg-rose-50 text-rose-700' : inc.splitRule === 'WINNERS' ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-600';
+        const shortRule = inc.splitRule === 'LOSERS' ? 'Losers' : inc.splitRule === 'WINNERS' ? 'Winners' : 'Equal';
+        return `<label class="flex items-center justify-between gap-1.5 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white cursor-pointer">
+          <span class="flex items-center gap-1.5 font-semibold text-slate-700 truncate">
+            <input type="checkbox" ${inc.checked ? 'checked' : ''} onchange="state.matchInclusions[${i}].checked=this.checked; recalcMatch();" class="rounded text-emerald-700" />
+            <span class="truncate">${inc.name}</span>
+          </span>
+          <span class="flex items-center gap-1 shrink-0">
+            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${ruleBadge}">${shortRule}</span>
+            <span class="mono font-bold text-emerald-900">₱${inc.rate}</span>
+          </span>
+        </label>`;
+      }).join('');
+    }
+    function onMatchSetScoreChange(idx, team, val) {
+      const s = matchSets[idx];
+      if (!s) return;
+      if (team === 'A') s.scoreA = val;
+      else s.scoreB = val;
+      const a = Number(s.scoreA);
+      const b = Number(s.scoreB);
+      if (s.scoreA !== '' && s.scoreB !== '' && !Number.isNaN(a) && !Number.isNaN(b)) {
+        if (a > b) s.winner = 'A';
+        else if (b > a) s.winner = 'B';
+        else s.winner = 'TIE';
+      }
+      syncMatchOutcomeFromSets();
+      renderMatchSets();
+    }
+    function syncMatchOutcomeFromSets() {
+      let aWins = 0, bWins = 0;
+      matchSets.forEach(s => {
+        if (s.winner === 'A') aWins++;
+        else if (s.winner === 'B') bWins++;
+      });
+      const outEl = document.getElementById('match-outcome');
+      if (outEl) {
+        if (aWins > bWins) outEl.value = 'Team A Wins';
+        else if (bWins > aWins) outEl.value = 'Team B Wins';
+        else outEl.value = 'Tie';
+      }
+    }
     function renderMatchSets() {
-      document.getElementById('match-sets-box').innerHTML = matchSets.map((s, i) => `<div class="flex flex-wrap items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs"><strong class="w-12">Set ${s.no}</strong><select onchange="matchSets[${i}].winner=this.value; recalcMatch();" class="border border-slate-300 rounded-lg px-2 py-1 bg-white"><option value="A" ${s.winner==='A'?'selected':''}>Side A Wins</option><option value="B" ${s.winner==='B'?'selected':''}>Side B Wins</option><option value="TIE" ${s.winner==='TIE'?'selected':''}>Tie</option></select><span>Rate ₱</span><input type="number" value="${s.rate}" oninput="matchSets[${i}].rate=Number(this.value)||0; recalcMatch();" class="w-24 border border-slate-300 rounded-lg px-2 py-1 mono font-bold bg-white" /></div>`).join('');
+      if (document.getElementById('match-lights-fee') && state.settings.courtLightsRate !== undefined) {
+        document.getElementById('match-lights-fee').value = state.settings.courtLightsRate;
+      }
+      if (document.getElementById('match-balls-fee') && state.settings.tennisBallsRate !== undefined) {
+        document.getElementById('match-balls-fee').value = state.settings.tennisBallsRate;
+      }
+      document.getElementById('match-sets-box').innerHTML = matchSets.map((s, i) => {
+        const resBadge = s.winner === 'A' ? 'Team A Won' : s.winner === 'B' ? 'Team B Won' : 'Tie';
+        const resCls = s.winner === 'A' ? 'bg-emerald-100 text-emerald-900' : s.winner === 'B' ? 'bg-sky-100 text-sky-900' : 'bg-slate-200 text-slate-700';
+        return `<div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <strong class="w-12">Set ${s.no}</strong>
+          <span class="font-semibold text-slate-600">Team A</span>
+          <input type="number" min="0" value="${s.scoreA ?? ''}" placeholder="0" oninput="onMatchSetScoreChange(${i}, 'A', this.value)" class="w-16 border border-slate-300 rounded-lg px-2 py-1 mono font-bold bg-white text-center" />
+          <span class="font-bold text-slate-400">–</span>
+          <input type="number" min="0" value="${s.scoreB ?? ''}" placeholder="0" oninput="onMatchSetScoreChange(${i}, 'B', this.value)" class="w-16 border border-slate-300 rounded-lg px-2 py-1 mono font-bold bg-white text-center" />
+          <span class="font-semibold text-slate-600">Team B</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${resCls}">${resBadge}</span>
+          <select onchange="matchSets[${i}].winner=this.value; recalcMatch();" class="border border-slate-300 rounded-lg px-2 py-1 bg-white">
+            <option value="A" ${s.winner==='A'?'selected':''}>Team A Wins</option>
+            <option value="B" ${s.winner==='B'?'selected':''}>Team B Wins</option>
+            <option value="TIE" ${s.winner==='TIE'?'selected':''}>Tie</option>
+          </select>
+          <span>Rate ₱</span>
+          <input type="number" value="${s.rate}" oninput="matchSets[${i}].rate=Number(this.value)||0; recalcMatch();" class="w-24 border border-slate-300 rounded-lg px-2 py-1 mono font-bold bg-white" />
+        </div>`;
+      }).join('');
+      renderMatchInclusionsPOS();
       recalcMatch();
+    }
+    function isPlayerMemberName(name) {
+      const n = String(name || '').trim().toLowerCase();
+      if (!n) return false;
+      return (state.members || []).some(m => String(m.name || '').trim().toLowerCase() === n);
+    }
+    function getMatchPlayerSlots() {
+      const fmt = (document.getElementById('match-format') && document.getElementById('match-format').value) || 'Doubles';
+      return fmt.toLowerCase().includes('single') ? ['A1', 'B1'] : ['A1', 'A2', 'B1', 'B2'];
     }
     function renderMatchPlayers() {
-      const fmt = document.getElementById('match-format').value || 'Doubles';
-      const slots = fmt.toLowerCase().includes('single') ? ['A1', 'B1'] : ['A1', 'A2', 'B1', 'B2'];
-      document.getElementById('match-players-box').innerHTML = slots.map(id => `<div class="p-3 rounded-xl border border-slate-200 bg-white text-xs space-y-1"><div class="font-bold">${id.startsWith('A') ? 'Side A' : 'Side B'} (${id})</div><input id="mp-${id}" type="text" value="Player ${id}" class="w-full border border-slate-300 rounded-lg px-2 py-1"/></div>`).join('');
+      const dl = document.getElementById('match-members-datalist');
+      if (dl) {
+        dl.innerHTML = (state.members || []).map(m => `<option value="${m.name}">${m.id} • ${m.tier}</option>`).join('');
+      }
+      const slots = getMatchPlayerSlots();
+      document.getElementById('match-players-box').innerHTML = slots.map(id => {
+        const teamLabel = id.startsWith('A') ? 'Team A' : 'Team B';
+        const playerNum = id.endsWith('1') ? 'Player 1' : 'Player 2';
+        return `<div>
+          <label class="flex items-center justify-between font-semibold text-slate-600 mb-1 text-xs">
+            <span>${teamLabel} • ${playerNum}</span>
+            <span id="mp-badge-${id}" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">Non-Member</span>
+          </label>
+          <input id="mp-${id}" type="text" list="match-members-datalist" value="" placeholder="Search member or type name..."
+            oninput="updateMatchPlayerBadge('${id}'); recalcMatch();"
+            class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold bg-white" />
+        </div>`;
+      }).join('');
+      slots.forEach(id => updateMatchPlayerBadge(id));
       recalcMatch();
     }
+    function updateMatchPlayerBadge(id) {
+      const inp = document.getElementById('mp-' + id);
+      const badge = document.getElementById('mp-badge-' + id);
+      if (!inp || !badge) return;
+      const val = inp.value.trim();
+      if (isPlayerMemberName(val)) {
+        badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800';
+        badge.textContent = 'Member';
+      } else {
+        badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900';
+        badge.textContent = 'Non-Member';
+      }
+    }
+    function distributeFeeToPlayers(players, amount, rule, outcomeStr) {
+      const amt = Number(amount) || 0;
+      if (amt <= 0 || !players.length) return [];
+      const out = String(outcomeStr || '').toLowerCase();
+      const teamAWins = out.includes('team a') || out.includes('side a');
+      const teamBWins = out.includes('team b') || out.includes('side b');
+      let targets = players;
+      if (rule === 'LOSERS') {
+        if (teamAWins) targets = players.filter(p => p.team === 'Team B');
+        else if (teamBWins) targets = players.filter(p => p.team === 'Team A');
+      } else if (rule === 'WINNERS') {
+        if (teamAWins) targets = players.filter(p => p.team === 'Team A');
+        else if (teamBWins) targets = players.filter(p => p.team === 'Team B');
+      }
+      if (!targets.length) targets = players;
+      const share = amt / targets.length;
+      return targets.map(p => ({ id: p.id, share }));
+    }
+    function getMatchComputedTotals() {
+      const setsTotal = matchSets.reduce((s, x) => s + Number(x.rate || 0), 0);
+      const bb = Number((document.getElementById('match-ballboy') || {}).value) || 0;
+      const ump = Number((document.getElementById('match-umpire') || {}).value) || 0;
+      const cf = Number((document.getElementById('match-court-fee') || {}).value) || 0;
+      const lights = Number((document.getElementById('match-lights-fee') || {}).value) || 0;
+      const balls = Number((document.getElementById('match-balls-fee') || {}).value) || 0;
+      const activeIncs = ensureMatchInclusions().filter(i => i.enabled !== false && i.checked);
+      const incTotal = activeIncs.reduce((s, i) => s + Number(i.rate || 0), 0);
+      const outcome = (document.getElementById('match-outcome') || {}).value || 'Team A Wins';
+      const coreRules = ensureMatchCoreSplits();
+
+      const slots = getMatchPlayerSlots();
+      let nonMemberCount = 0;
+      const players = slots.map(id => {
+        const name = ((document.getElementById('mp-' + id) || {}).value || '').trim() || `Player ${id}`;
+        const isMem = isPlayerMemberName(name);
+        if (!isMem) nonMemberCount++;
+        return { id, name, isMem, team: id.startsWith('A') ? 'Team A' : 'Team B', share: 0, lines: [] };
+      });
+      const pMap = {};
+      players.forEach(p => { pMap[p.id] = p; });
+
+      function applyFee(label, amount, rule) {
+        const dist = distributeFeeToPlayers(players, amount, rule, outcome);
+        dist.forEach(({ id, share }) => {
+          pMap[id].share += share;
+          pMap[id].lines.push(`${label} (${splitRuleLabel(rule)}): ${peso(share)}`);
+        });
+      }
+      applyFee('Sets Rate', setsTotal, coreRules.sets);
+      applyFee('Ball Boy', bb, coreRules.ballBoy);
+      applyFee('Umpire', ump, coreRules.umpire);
+      applyFee('Court Fee', cf, coreRules.courtFee);
+      applyFee('Court Lights', lights, coreRules.courtLights);
+      applyFee('Tennis Balls', balls, coreRules.tennisBalls);
+      activeIncs.forEach(inc => applyFee(inc.name, inc.rate, inc.splitRule || 'EQUAL'));
+
+      const addGuestFee = !!(document.getElementById('match-include-guest-fee') && document.getElementById('match-include-guest-fee').checked);
+      const guestFeeRate = Number(state.settings.guestFee) || 100;
+      const guestTotal = addGuestFee ? nonMemberCount * guestFeeRate : 0;
+      return {
+        setsTotal, bb, ump, cf, lights, balls, incTotal, guestTotal, guestFeeRate, addGuestFee,
+        players, nonMemberCount, outcome,
+        grandTotal: setsTotal + bb + ump + cf + lights + balls + incTotal + guestTotal
+      };
+    }
     function recalcMatch() {
-      const total = matchSets.reduce((s, x) => s + Number(x.rate || 0), 0) + (Number(document.getElementById('match-ballboy').value)||0) + (Number(document.getElementById('match-umpire').value)||0) + (Number(document.getElementById('match-court-fee').value)||0);
-      document.getElementById('match-grand-total').textContent = peso(total);
+      const t = getMatchComputedTotals();
+      document.getElementById('match-grand-total').textContent = peso(t.grandTotal);
+      const sumEl = document.getElementById('match-guest-summary');
+      if (sumEl) {
+        const perPlayerPreview = t.players.map(p => `${p.name}: ${peso(p.share + ((!p.isMem && t.addGuestFee) ? t.guestFeeRate : 0))}`).join(' | ');
+        sumEl.textContent = `Players: ${t.players.length} • Non-Members: ${t.nonMemberCount}` + (t.addGuestFee && t.nonMemberCount > 0 ? ` (+${peso(t.guestTotal)} Guest Fee)` : '') + (perPlayerPreview ? ` • Split → ${perPlayerPreview}` : '');
+      }
+    }
+    function addMatchPerPlayerToPos() {
+      const t = getMatchComputedTotals();
+      if (!t.players.length) return notify('No players found.', 'error');
+      const mode = (document.getElementById('match-mode') || {}).value || 'Match';
+      const court = (document.getElementById('match-court') || {}).value || '';
+      t.players.forEach(p => {
+        const guestFee = (!p.isMem && t.addGuestFee) ? t.guestFeeRate : 0;
+        const breakdown = [`${p.team} (${court}) • ${t.outcome}`, ...p.lines];
+        if (guestFee > 0) breakdown.push(`Guest Fee (Non-Member): ${peso(guestFee)}`);
+        posCart.push({
+          name: `${mode} — ${p.name}`,
+          qty: 1,
+          price: Number((p.share + guestFee).toFixed(2)),
+          breakdown
+        });
+      });
+      switchPosSubtab('register');
+      renderPosCart();
+      notify(`Added ${t.players.length} player item(s) to POS Checkout using custom split rules.`);
+    }
+    function formatMatchScoresSummary(setsArr) {
+      return (setsArr || []).map(s => {
+        const sc = (s.scoreA !== '' && s.scoreA !== undefined) || (s.scoreB !== '' && s.scoreB !== undefined)
+          ? `${s.scoreA || 0}-${s.scoreB || 0}`
+          : (s.winner === 'A' ? 'Team A' : s.winner === 'B' ? 'Team B' : 'Tie');
+        return `S${s.no}:${sc}`;
+      }).join(', ');
+    }
+    function renderMatchRecords() {
+      state.matchRecords = state.matchRecords || [];
+      const cntEl = document.getElementById('match-records-count');
+      if (cntEl) cntEl.textContent = `${state.matchRecords.length} Saved`;
+      const tb = document.getElementById('match-records-tbody');
+      if (!tb) return;
+      tb.innerHTML = state.matchRecords.map((r, i) => {
+        const teamA = (r.players || []).filter(p => p.team === 'Team A').map(p => p.name).join(', ');
+        const teamB = (r.players || []).filter(p => p.team === 'Team B').map(p => p.name).join(', ');
+        return `<tr>
+          <td class="p-2.5 mono">${r.date}<div class="text-[10px] text-slate-500">${r.ref}</div></td>
+          <td class="p-2.5 font-semibold">${r.mode}<div class="text-[10px] text-slate-500">${r.court}</div></td>
+          <td class="p-2.5"><div><strong>Team A:</strong> ${teamA || '-'}</div><div><strong>Team B:</strong> ${teamB || '-'}</div></td>
+          <td class="p-2.5 mono">${r.scoresText || '-'}<div class="text-[10px] font-bold text-emerald-800">${r.outcome || ''}</div></td>
+          <td class="p-2.5 text-right mono font-bold">${peso(r.total)}</td>
+          <td class="p-2.5 text-right whitespace-nowrap space-x-1">
+            <button type="button" onclick="reprintMatchRecord(${i})" class="px-2 py-1 rounded bg-slate-800 text-white font-bold text-[10px]">🖨️</button>
+            <button type="button" onclick="state.matchRecords.splice(${i},1); saveState(); renderMatchRecords();" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold text-[10px]">Del</button>
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">No match records saved yet.</td></tr>';
+    }
+    function reprintMatchRecord(idx) {
+      const r = (state.matchRecords || [])[idx];
+      if (!r) return;
+      const pList = (r.players || []).map(p => `${p.team}: ${p.name}`).join(' | ');
+      printThermal(`${(r.mode || 'MATCH').toUpperCase()} RECORD`, r.ref, pList || r.court, [{ label: `Scores: ${r.scoresText || '-'} (${r.outcome || ''})`, amount: r.total }], r.total, 'Match Record', r.recordedAt || r.date, r.recordedBy || '');
     }
     function completeMatchCheckout() {
       if (!requireRight('act_checkout', 'You do not have permission to checkout matches.')) return;
       const activeShift = getActiveShift();
       if (!activeShift) return notify('Open a shift with opening balance before making transactions.', 'error');
-      const total = matchSets.reduce((s, x) => s + Number(x.rate || 0), 0) + (Number(document.getElementById('match-ballboy').value)||0) + (Number(document.getElementById('match-umpire').value)||0) + (Number(document.getElementById('match-court-fee').value)||0);
+      const t = getMatchComputedTotals();
+      const total = t.grandTotal;
       const mode = document.getElementById('match-mode').value;
+      const court = document.getElementById('match-court').value;
       const ref = 'MCH-' + (state.transactions.length + 1001);
       const matchUser = sessionUser ? (sessionUser.fullName || sessionUser.username) : 'Unknown';
-      state.transactions.unshift({ ref, date: todayISO(), shiftId: activeShift.id, createdBy: matchUser, customer: document.getElementById('match-format').value, details: `${mode} Match (${matchSets.length} sets)`, paymentMode: 'Cash', amount: total, voided: false, voidedBy: '', voidReason: '' });
-      saveState(); printThermal(`${mode.toUpperCase()} MATCH`, ref, document.getElementById('match-court').value, [{ label: `${matchSets.length} Sets + Fees`, amount: total }], total, 'Match Settlement', new Date().toLocaleString('en-PH'), matchUser); refreshAll();
-    }
+      const dateStr = todayISO();
+      const scoresText = formatMatchScoresSummary(matchSets);
+      const playersSnapshot = t.players.map(p => ({ id: p.id, name: p.name, team: p.team, isMem: p.isMem }));
+      const setsSnapshot = matchSets.map(s => ({ no: s.no, scoreA: s.scoreA ?? '', scoreB: s.scoreB ?? '', winner: s.winner, rate: s.rate }));
 
+      state.matchRecords = state.matchRecords || [];
+      state.matchRecords.unshift({
+        ref,
+        date: dateStr,
+        recordedAt: new Date().toLocaleString('en-PH'),
+        recordedBy: matchUser,
+        shiftId: activeShift.id,
+        mode,
+        format: document.getElementById('match-format').value,
+        court,
+        outcome: t.outcome,
+        scoresText,
+        sets: setsSnapshot,
+        players: playersSnapshot,
+        total
+      });
+
+      state.transactions.unshift({ ref, date: dateStr, shiftId: activeShift.id, createdBy: matchUser, customer: document.getElementById('match-format').value, details: `${mode} Match (${scoresText})`, paymentMode: 'Cash', amount: total, voided: false, voidedBy: '', voidReason: '' });
+      saveState();
+      renderMatchRecords();
+      printThermal(`${mode.toUpperCase()} MATCH`, ref, court, [{ label: `${scoresText} • ${t.outcome}`, amount: total }], total, 'Match Settlement', new Date().toLocaleString('en-PH'), matchUser);
+      refreshAll();
+    }
     function renderCourts() {
       document.getElementById('court-configs-bar').innerHTML = state.courtConfigs.map((c, i) => `
         <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
@@ -3356,6 +3834,8 @@ body.kiosk-fullscreen main { height: calc(100vh - 64px); overflow-y: auto; }
       document.getElementById('rate-regular').value = state.settings.regularRate;
       document.getElementById('rate-openplay').value = state.settings.openPlayRate;
       document.getElementById('rate-guest').value = state.settings.guestFee;
+      if (document.getElementById('rate-lights')) document.getElementById('rate-lights').value = state.settings.courtLightsRate ?? 150;
+      if (document.getElementById('rate-balls')) document.getElementById('rate-balls').value = state.settings.tennisBallsRate ?? 200;
       document.getElementById('rate-dues').value = state.settings.monthlyDues;
       document.getElementById('sec-idle-minutes').value = state.settings.autoLogoutMinutes ?? 15;
       document.getElementById('settings-courts-list').innerHTML = state.courtConfigs.map((c, i) => `
@@ -3374,6 +3854,10 @@ body.kiosk-fullscreen main { height: calc(100vh - 64px); overflow-y: auto; }
       state.settings.regularRate = Number(document.getElementById('rate-regular').value) || 200;
       state.settings.openPlayRate = Number(document.getElementById('rate-openplay').value) || 150;
       state.settings.guestFee = Number(document.getElementById('rate-guest').value) || 100;
+      if (document.getElementById('rate-lights')) state.settings.courtLightsRate = Number(document.getElementById('rate-lights').value) || 0;
+      if (document.getElementById('match-lights-fee')) document.getElementById('match-lights-fee').value = state.settings.courtLightsRate;
+      if (document.getElementById('rate-balls')) state.settings.tennisBallsRate = Number(document.getElementById('rate-balls').value) || 0;
+      if (document.getElementById('match-balls-fee')) document.getElementById('match-balls-fee').value = state.settings.tennisBallsRate;
       state.settings.monthlyDues = Number(document.getElementById('rate-dues').value) || 500;
       addLog('SETTINGS', 'Updated Rates', `Training ₱${state.settings.trainingRate}, Regular ₱${state.settings.regularRate}, OpenPlay ₱${state.settings.openPlayRate}, Guest ₱${state.settings.guestFee}, Dues ₱${state.settings.monthlyDues}`);
       saveState(); refreshAll(); notify('Rates saved.');
@@ -3997,6 +4481,7 @@ body.kiosk-fullscreen main { height: calc(100vh - 64px); overflow-y: auto; }
       renderMembers();
       renderCatalogAndInv();
       renderOrg();
+      renderMatchRecords();
       renderFinanceViews();
       renderUsersTable();
       renderUserRightsMatrix();
